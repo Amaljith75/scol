@@ -6,6 +6,8 @@ import 'package:flutter/material.dart';
 
 import '../content.dart';
 import '../brain.dart';
+import '../live.dart';
+import '../report.dart';
 import '../reminders.dart';
 import '../sounds.dart';
 import '../state.dart';
@@ -57,6 +59,10 @@ class _ClassroomScreenState extends State<ClassroomScreen> with WidgetsBindingOb
   List<int> _beads = [0, 0, 0];
   LessonStep? _shownQuestion;
   bool _closed = false;
+
+  // Live: the whole lesson taught through Gemini Live, as in the Scol by Google app.
+  LiveTalk? _live;
+  bool _liveStarting = false;
   Spot _lastSpot = Spot.left;
   Offset? _walkLook; // eyes lead the way while the tutor is moving
   Timer? _walkTimer;
@@ -336,6 +342,7 @@ class _ClassroomScreenState extends State<ClassroomScreen> with WidgetsBindingOb
     _teachTimer?.cancel();
     _tourTimer?.cancel();
     _warmTimer?.cancel();
+    _stopLive();
     d.speaker?.speaking.removeListener(_speakingChanged);
     d.speaker?.progress.removeListener(_followVoice);
     boardTargets.value = {};
@@ -403,12 +410,30 @@ class _ClassroomScreenState extends State<ClassroomScreen> with WidgetsBindingOb
                             style: const TextStyle(color: violet, fontWeight: FontWeight.w800)),
                       ),
                       const SizedBox(width: 6),
-                      IconButton.filled(
-                        style: IconButton.styleFrom(backgroundColor: violet),
-                        tooltip: tr('ask', lang),
-                        onPressed: () => openAskSheet(context, lessonTitle: pick(widget.lesson.title, 'en'), notes: _notes),
-                        icon: const Icon(Icons.mic_rounded, color: Colors.white),
+                      // Live: the tutor teaches through Gemini Live and listens all the time.
+                      FilledButton.icon(
+                        style: FilledButton.styleFrom(
+                          backgroundColor: _live != null ? coral : violet,
+                          shape: const StadiumBorder(),
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                        ),
+                        onPressed: _toggleLive,
+                        icon: _liveStarting
+                            ? const SizedBox(
+                                width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                            : Icon(_live != null ? Icons.stop_circle_rounded : Icons.graphic_eq_rounded,
+                                color: Colors.white),
+                        label: Text(tr('live', lang), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
                       ),
+                      if (_live == null) ...[
+                        const SizedBox(width: 6),
+                        IconButton.filled(
+                          style: IconButton.styleFrom(backgroundColor: violet),
+                          tooltip: tr('ask', lang),
+                          onPressed: () => openAskSheet(context, lessonTitle: pick(widget.lesson.title, 'en'), notes: _notes),
+                          icon: const Icon(Icons.mic_rounded, color: Colors.white),
+                        ),
+                      ],
                     ]),
                     // The board: what the tutor is showing.
                     Expanded(
@@ -501,7 +526,7 @@ class _ClassroomScreenState extends State<ClassroomScreen> with WidgetsBindingOb
       at = Offset(at.dx.clamp(size / 2, bounds.width - size / 2), at.dy.clamp(size / 2, bounds.height - size / 2));
     }
     final avatar = ValueListenableBuilder<bool>(
-      valueListenable: d.speaker?.speaking ?? const AlwaysStoppedAnimation(false),
+      valueListenable: _live?.speaking ?? d.speaker?.speaking ?? const AlwaysStoppedAnimation(false),
       builder: (_, speaking, __) => TweenAnimationBuilder<double>(
         key: ValueKey(_hop),
         tween: Tween(begin: 0, end: 1),
@@ -511,7 +536,7 @@ class _ClassroomScreenState extends State<ClassroomScreen> with WidgetsBindingOb
           child: Transform.scale(scaleY: 1 - sin(v * pi * 2).abs() * 0.06, child: child),
         ),
         child: tutorHero(TutorAvatar(
-            tutor: d.tutor, size: size, talking: speaking, mood: d.mood, gaze: _gaze, float: touring, mouthLevel: d.speaker?.mouth)),
+            tutor: d.tutor, size: size, talking: speaking, mood: d.mood, gaze: _gaze, float: touring, mouthLevel: _live?.mouth ?? d.speaker?.mouth)),
       ),
     );
     if (at == null) {
@@ -563,12 +588,87 @@ class _ClassroomScreenState extends State<ClassroomScreen> with WidgetsBindingOb
     return SoftCard(key: ValueKey(v.toString()), child: VisualView(v));
   }
 
+  /// What is on the board now, in words, for the live tutor.
+  String get _boardNow {
+    final v = d.current?.visual;
+    if (v == null) return '';
+    final args = (v['args'] as List?)?.join(', ') ?? '';
+    return '${v['kind'] ?? 'picture'}${args.isEmpty ? '' : ': $args'}';
+  }
+
+  /// The whole lesson, for the live tutor to know where it is going.
+  String get _lessonForLive => [
+        for (final s in widget.lesson.steps) '${s.isAsk ? 'QUESTION' : 'TEACH'}: ${pick(s.text, d.lang)}',
+      ].join('\n');
+
+  /// Live on: one Gemini Live talk for the whole lesson. Every line the tutor would say goes to it, and the
+  /// child can talk to it at any time. Live off: back to the recorded voice.
+  Future<void> _toggleLive() async {
+    final running = _live;
+    if (running != null) {
+      _stopLive();
+      return;
+    }
+    if (_liveStarting) return;
+    setState(() => _liveStarting = true);
+    appSpeaker?.stop();
+    final talk = LiveTalk(
+      server: contentStore.bundle.brain,
+      tutor: d.tutor,
+      lang: d.lang,
+      tone: appState.tone,
+      childName: appState.childName,
+      lessonTitle: pick(widget.lesson.title, d.lang),
+      notes: _lessonForLive,
+      progress: progressFacts(appState, contentStore.bundle, d.lang),
+      lessonMode: true,
+    );
+    final ok = await talk.start();
+    if (!mounted) {
+      talk.dispose();
+      return;
+    }
+    if (!ok) {
+      talk.dispose();
+      setState(() => _liveStarting = false);
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('liveLessonFailed', d.lang))));
+      return;
+    }
+    talk.addListener(_liveChanged);
+    d.live = (line) => _live?.teach(line, board: _boardNow);
+    setState(() {
+      _live = talk;
+      _liveStarting = false;
+    });
+    talk.teach(d.bubble, board: _boardNow); // start where the lesson is now
+  }
+
+  void _liveChanged() {
+    final talk = _live;
+    if (talk == null || !mounted) return;
+    if (talk.state == LiveState.ended || talk.state == LiveState.failed) _stopLive();
+  }
+
+  void _stopLive() {
+    final talk = _live;
+    d.live = null;
+    _live = null;
+    if (talk != null) {
+      talk.removeListener(_liveChanged);
+      unawaited(talk.end().whenComplete(talk.dispose));
+    }
+    if (mounted) setState(() {});
+  }
+
   void _switchLang() {
+    final wasLive = _live != null;
+    if (wasLive) _stopLive();
     appState.switchLang();
     d.setLang(appState.mainLang);
     if (appState.voiceOn) appSpeaker?.prefetch(d.allLines, d.lang, d.tutor);
     _fetchTeaching();
     setState(() {});
+    if (wasLive) unawaited(_toggleLive()); // the live tutor starts again in the new language
   }
 
   /// "Explain more": the tutor brain explains the current step again, another way.

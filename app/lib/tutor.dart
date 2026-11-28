@@ -232,10 +232,19 @@ class TutorDirector extends ChangeNotifier {
     }
   }
 
+  /// When set (Live on), every line goes to the live tutor instead of the recorded voice.
+  void Function(String line)? live;
+
   void _say(List<String> parts) {
     final said = parts.where((p) => p.isNotEmpty).toList();
     bubble = said.join(' ');
-    if (!_hold) speaker?.say(said, lang, tutor);
+    if (_hold) return;
+    final l = live;
+    if (l != null) {
+      l(bubble);
+    } else {
+      speaker?.say(said, lang, tutor);
+    }
   }
 
   void _enter() {

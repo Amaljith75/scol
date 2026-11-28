@@ -197,10 +197,19 @@ Every Gemini voice line is cleaned on the server before it is kept: a short burs
 speech models sometimes add) is cut, the silence at both ends is trimmed, and the line fades in and out. The phone
 plays these lines as raw sound straight to the speaker (`app/lib/pcm_out.dart`), the way the Gemini Live app does,
 instead of through the media player, and smooths the ends again, so a line never ends on a crackle or a click.
-The speaker is never left to run dry (a dry Android speaker buffer buzzes like a radio): while Gemini Live is still
-sending, silence fills the gaps, and every sound ends with a quarter second of silence before the speaker is closed.
-Each piece handed to the speaker is its own copy: the sound plugin sends the whole buffer behind a view, which once
-made lines replay themselves and stutter.
+The phone plays these lines with its own small Android player (`app/android_extra/MainActivity.kt`, channel
+`scol/speaker`), built the way the Scol by Google app plays Gemini audio: an AudioTrack with a roomy buffer, fed in
+large blocks from a background thread. Whenever there is nothing to play it is given silence, so it never runs dry
+(on some phones a dry speaker buzzes or crackles right after the tutor stops), and at the end of a line it is
+paused and emptied while silence is still playing, then closed.
+
+## Live lessons
+
+The **Live** button in a lesson (top bar) teaches the whole lesson through one Gemini Live talk, as the Scol by
+Google app does. The live tutor gets the lesson's steps and the tutor charter. Every line the tutor would say
+(each teaching step, question, praise, hint) goes to it as a `[SCREEN]` message with what is on the board, and it
+says it at once in its own words and voice; the child can talk to it at any time (the microphone stays on, in
+the phone's echo-cancelling voice mode). Tap Live again to go back to the recorded voice.
 
 ## Gemini Live
 

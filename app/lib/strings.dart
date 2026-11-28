@@ -56,6 +56,8 @@ const Map<String, List<String>> _s = {
   ],
   'ask': ['Ask', 'ചോദിക്കൂ'],
   'endTalk': ['End', 'നിർത്തൂ'],
+  'live': ['Live', 'ലൈവ്'],
+  'liveLessonFailed': ['Live tutor could not start. Check the internet and try again.', 'ലൈവ് ടീച്ചറെ വിളിക്കാൻ പറ്റിയില്ല. ഇന്റർനെറ്റ് നോക്കി വീണ്ടും ശ്രമിക്കൂ.'],
   'liveConnecting': ['Calling your tutor...', 'നിന്റെ ടീച്ചറെ വിളിക്കുന്നു...'],
   'liveTalking': ['{name} is talking', '{name} സംസാരിക്കുന്നു'],
   'liveEnded': ['Talk ended. You can type a question.', 'സംസാരം കഴിഞ്ഞു. ചോദ്യം ടൈപ്പ് ചെയ്യാം.'],

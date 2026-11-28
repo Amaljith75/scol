@@ -654,11 +654,11 @@ void main() {
       expect(breathPcm(24000, seed: 3), b); // same seed, same sound
     });
 
-    test('live waits for the child to finish talking', () {
+    test('live setup asks for both transcripts and uses Gemini voice detection', () {
       final setup = liveSetup('m', 'Puck', 'rules')['setup'] as Map;
-      final vad = (setup['realtimeInputConfig'] as Map)['automaticActivityDetection'] as Map;
-      expect(vad['endOfSpeechSensitivity'], 'END_SENSITIVITY_LOW');
-      expect(vad['silenceDurationMs'], greaterThanOrEqualTo(800));
+      expect(setup.containsKey('inputAudioTranscription'), isTrue);
+      expect(setup.containsKey('outputAudioTranscription'), isTrue);
+      expect(setup.containsKey('realtimeInputConfig'), isFalse);
     });
 });
 }
