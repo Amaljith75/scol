@@ -1,9 +1,10 @@
 // A live spoken talk with the tutor through Gemini Live, in the character's
 // own voice. The phone gets a one-use pass from the Scol server (the Gemini key
 // never leaves the server), connects to Gemini Live with it, sends the
-// microphone, and plays the tutor's voice as it arrives. The two take turns: the
-// microphone is not sent while the tutor speaks, so the tutor never hears itself
-// from the speaker (which made it answer itself and repeat). End stops everything.
+// microphone all the time (the phone's echo-cancelling voice mode keeps the
+// tutor's own voice out), and plays the tutor's voice as it arrives, like the
+// Scol by Google app. In a lesson ([lessonMode]) the lesson screen tells the tutor
+// what is on the board at each step and the tutor teaches it live. End stops everything.
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -38,15 +39,6 @@ Map<String, dynamic> liveSetup(String model, String voice, String instructions) 
             }
           },
         },
-        // Wait for the child to really finish: children pause while they think.
-        'realtimeInputConfig': {
-          'automaticActivityDetection': {
-            'startOfSpeechSensitivity': 'START_SENSITIVITY_LOW',
-            'endOfSpeechSensitivity': 'END_SENSITIVITY_LOW',
-            'prefixPaddingMs': 200,
-            'silenceDurationMs': 900,
-          }
-        },
         'inputAudioTranscription': {},
         'outputAudioTranscription': {},
         'systemInstruction': {
@@ -79,6 +71,7 @@ class LiveTalk extends ChangeNotifier {
     this.lessonTitle = '',
     this.notes = '',
     this.progress = '',
+    this.lessonMode = false,
   });
 
   final Map<String, dynamic> server;
@@ -89,6 +82,9 @@ class LiveTalk extends ChangeNotifier {
   final String lessonTitle;
   final String notes;
   final String progress;
+
+  /// Teaching a lesson live: the lesson screen sends each step with [teach]; the tutor does not greet on its own.
+  final bool lessonMode;
 
   LiveState state = LiveState.idle;
   String problem = '';
@@ -106,7 +102,6 @@ class LiveTalk extends ChangeNotifier {
   Completer<bool>? _ready;
   Future<void> _out = Future.value(); // keeps the tutor's sound in order
   bool _playing = false;
-  DateTime _micOpensAt = DateTime(0); // the microphone waits a moment after the tutor stops
   final List<double> _envelope = []; // loudness of the tutor's voice since it started, every 40 ms
   Timer? _ticker;
   static const _rate = 24000;
@@ -124,6 +119,12 @@ class LiveTalk extends ChangeNotifier {
         if (childName.trim().isNotEmpty) "The child's first name is ${childName.trim()}.",
         if (lessonTitle.isNotEmpty) 'The child is on the lesson "$lessonTitle". What the lesson says:\n$notes',
         if (progress.isNotEmpty) 'How the child is doing lately (for you only; mention it when it helps or when asked):\n$progress',
+        if (lessonMode) ...[
+          'You are teaching this lesson live, one to one, while the child looks at the lesson screen.',
+          'Messages that start with [SCREEN] come from the lesson screen, not from the child. Each one tells you what the child now sees and what to get across. Say it to the child at once, in your own warm natural words, in 1 to 3 short sentences, keeping every fact and number. Never read out the brackets or the word SCREEN, and never mention the screen messages.',
+          'When a question is on the screen, ask it and let the child answer on the screen; never give the answer away.',
+          'When the child talks to you, answer briefly about this lesson, then go back to it.',
+        ],
       ].join('\n');
 
   /// Connects and starts listening. False if a live talk cannot be had now (no internet, no pass, no microphone).
@@ -174,11 +175,13 @@ class LiveTalk extends ChangeNotifier {
       _mic = stream.listen(_sendMic);
       _ticker = Timer.periodic(const Duration(milliseconds: 33), (_) => _tick());
       _set(LiveState.live);
-      // The tutor speaks first.
-      sendText(lang == 'ml'
+      // The tutor speaks first (in a lesson, the lesson screen sends the first step instead).
+      if (!lessonMode) {
+        sendText(lang == 'ml'
           ? 'ഒരു സാധാരണ ടീച്ചറെപ്പോലെ ശാന്തമായി, ഒരു ചെറിയ വാക്യത്തിൽ കുട്ടിയെ അഭിവാദ്യം ചെയ്ത്, ഈ പാഠത്തെക്കുറിച്ച് എന്താണ് അറിയേണ്ടത് എന്ന് ചോദിക്കൂ. മലയാളത്തിൽ മാത്രം സംസാരിക്കൂ.'
           : 'Greet the child the way a calm, kind teacher would, in one short natural sentence (no big excitement), and ask what they would like to know about this lesson.',
           show: false);
+      }
       return true;
     } catch (e) {
       await _shutdown();
@@ -190,8 +193,6 @@ class LiveTalk extends ChangeNotifier {
   void _sendMic(Uint8List chunk) {
     final ws = _ws;
     if (ws == null || state != LiveState.live) return;
-    // Turn-taking: nothing goes out while the tutor talks or just after (its echo would come back).
-    if (_playing || DateTime.now().isBefore(_micOpensAt)) return;
     ws.add(jsonEncode({
       'realtimeInput': {
         'mediaChunks': [
@@ -199,6 +200,20 @@ class LiveTalk extends ChangeNotifier {
         ]
       }
     }));
+  }
+
+  /// In a lesson: the screen moved on. The tutor stops what it was saying and teaches this now.
+  void teach(String what, {String board = ''}) {
+    final clean = what.trim();
+    if (clean.isEmpty || !isLive) return;
+    _interrupt();
+    sendText(
+        [
+          '[SCREEN]',
+          if (board.isNotEmpty) 'Board: $board.',
+          'Say this to the child now: $clean',
+        ].join(' '),
+        show: false);
   }
 
   /// Sends typed words (or an instruction) as the child's turn.
@@ -286,7 +301,6 @@ class LiveTalk extends ChangeNotifier {
           // the tutor's turn has played to the end
           if (_playing) {
             _playing = false;
-            _micOpensAt = DateTime.now().add(const Duration(milliseconds: 700));
             speaking.value = false;
             mouth.value = 0;
           }
@@ -310,7 +324,6 @@ class LiveTalk extends ChangeNotifier {
     _out = _out.then((_) async {
       await PcmOut.instance.stop();
       _playing = false;
-      _micOpensAt = DateTime.now().add(const Duration(milliseconds: 400));
       speaking.value = false;
       mouth.value = 0;
     });

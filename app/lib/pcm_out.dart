@@ -1,12 +1,13 @@
 // Plays raw 16-bit mono sound (PCM) straight to the speaker, the way the
 // Gemini voices are made: no media player and no file decoding in between, so
 // a line starts at once and ends cleanly. Used for the characters' Gemini
-// voices and for Gemini Live. One sound at a time.
+// voices and for Gemini Live. One sound at a time. The Android side is
+// app/android_extra/MainActivity.kt.
 import 'dart:async';
 import 'dart:math';
 import 'dart:typed_data';
 
-import 'package:flutter_pcm_sound/flutter_pcm_sound.dart';
+import 'package:flutter/services.dart';
 
 /// Gives a short fade in and fade out to a 16-bit little-endian sound, and cuts the silence at both ends,
 /// so playback never starts or stops on a click. Returns a new buffer.
@@ -98,129 +99,93 @@ Uint8List breathPcm(int rate, {bool sigh = false, int seed = 0}) {
   return out.buffer.asUint8List();
 }
 
-/// Plays raw sound. While a sound is "open" (Gemini Live still sending) the speaker is kept fed with
-/// silence so it never runs dry: a dry Android speaker buffer can buzz like a radio. Every sound ends
-/// with a short stretch of silence, then the speaker is closed.
+/// Plays raw 16-bit mono sound through the app's own speaker player (Android: `scol/speaker`, an AudioTrack fed
+/// from a background thread, as in the Scol by Google app). Sound can be given in pieces as it arrives (Gemini
+/// Live) or whole. Between pieces the speaker plays silence, and at the end it is paused, emptied and closed
+/// while still playing silence, so a line never ends on a crackle.
 class PcmOut {
   PcmOut._();
   static final PcmOut instance = PcmOut._();
 
-  final List<Uint8List> _queue = [];
-  int _rate = 0;
-  bool _ready = false;
-  bool _feeding = false;
-  bool _open = false; // more sound may still come
-  bool _tailFed = false;
+  static const _channel = MethodChannel('scol/speaker');
+
+  int _rate = 24000;
+  bool _active = false; // a speaker is open
+  bool _finishing = false;
   int _gen = 0;
   Completer<void>? _drained;
   final Stopwatch _clock = Stopwatch();
-  int _fed = 0; // frames handed over since begin, silence included
-  final List<(int, int)> _pads = []; // where silence was put in (start frame, length), not part of the sound
+  // When each piece starts playing (ms on the clock) and how many frames it has: gaps between pieces are not sound.
+  final List<(int, int)> _pieces = [];
+  int _endMs = 0;
 
-  /// About how many frames of the sound itself (not the silence put in) have reached the speaker since [begin].
+  /// About how many frames of sound (not the silence between pieces) have been heard since [begin].
   int get framesPlayed {
-    if (_rate == 0) return 0;
-    final t = _clock.elapsedMilliseconds * _rate ~/ 1000;
-    var p = t;
-    for (final (start, len) in _pads) {
-      if (start < t) p -= min(len, t - start);
+    final now = _clock.elapsedMilliseconds;
+    var played = 0;
+    for (final (start, frames) in _pieces) {
+      if (now <= start) break;
+      played += min(frames, (now - start) * _rate ~/ 1000);
     }
-    return max(0, p);
+    return played;
   }
 
-  Future<void> _setup(int rate) async {
-    if (_ready && rate == _rate) return;
-    if (_ready) await FlutterPcmSound.release();
-    await FlutterPcmSound.setLogLevel(LogLevel.none);
-    await FlutterPcmSound.setup(sampleRate: rate, channelCount: 1);
-    await FlutterPcmSound.setFeedThreshold(rate ~/ 8); // ask for more when under 125 ms is waiting
-    FlutterPcmSound.setFeedCallback(_onFeed);
-    _rate = rate;
-    _ready = true;
-  }
-
-  void _feed(Uint8List chunk, {bool silence = false}) {
-    final frames = chunk.length ~/ 2;
-    if (silence) _pads.add((_fed, frames));
-    _fed += frames;
-    // A copy of exactly this piece: the plugin sends the whole buffer behind a view, so a view of a
-    // longer sound would play all of that sound again (the tutor 'repeating' and stuttering).
-    final own = Uint8List.fromList(chunk);
-    FlutterPcmSound.feed(PcmArrayInt16(bytes: own.buffer.asByteData()));
-  }
-
-  Uint8List _silence(int ms) => Uint8List(max(2, _rate * ms ~/ 1000) * 2);
-
-  void _onFeed(int remaining) {
-    if (!_feeding) return;
-    if (_queue.isNotEmpty) {
-      _feed(_queue.removeAt(0));
-    } else if (_open) {
-      _feed(_silence(60), silence: true); // waiting for more: keep the speaker playing silence
-    } else if (!_tailFed) {
-      _tailFed = true;
-      _feed(_silence(260), silence: true); // let the voice ring out into silence
-    } else if (remaining == 0) {
-      _feeding = false;
-      _clock.stop();
-      final d = _drained;
-      _drained = null;
-      if (d != null && !d.isCompleted) d.complete();
-      // Close the speaker once the silence has played, unless a new sound started.
-      final gen = _gen;
-      Future<void>.delayed(const Duration(milliseconds: 250), () async {
-        if (gen != _gen || _feeding || !_ready) return;
-        _ready = false;
-        try {
-          await FlutterPcmSound.release();
-        } catch (_) {}
-      });
-    }
-  }
-
-  /// Starts a fresh sound: anything still queued from before is dropped. With [open], the sound
-  /// keeps going (as silence) until [finish] is called, for sound that arrives in pieces.
+  /// Starts a fresh sound: anything still playing from before is cut. [open] is kept for callers that send
+  /// sound in pieces; every sound is open until [finish].
   Future<void> begin(int rate, {bool open = false}) async {
     await stop();
-    _gen++;
-    await _setup(rate);
-    _open = open;
-    _tailFed = false;
-    _fed = 0;
-    _pads.clear();
-    _clock.reset();
+    final gen = ++_gen;
+    _rate = rate;
+    _pieces.clear();
+    _endMs = 0;
+    _finishing = false;
+    _clock
+      ..reset()
+      ..start();
+    try {
+      await _channel.invokeMethod<void>('open', {'rate': rate});
+      if (gen == _gen) _active = true;
+    } catch (_) {
+      _active = false; // no speaker (tests, web): stay silent
+    }
   }
 
-  /// Adds sound to play after what is queued (100 ms pieces, so stopping is quick).
+  /// Adds sound to play after what is already queued.
   void add(Uint8List pcm) {
-    if (!_ready || pcm.isEmpty) return;
-    final piece = max(2, _rate ~/ 10) * 2;
-    for (var i = 0; i < pcm.length; i += piece) {
-      _queue.add(Uint8List.sublistView(pcm, i, min(pcm.length, i + piece)));
-    }
-    _tailFed = false;
-    if (!_feeding) {
-      _feeding = true;
-      if (!_clock.isRunning) _clock.start();
-      // Start with a little silence so the first word is not clipped, then the sound.
-      _feed(_silence(40), silence: true);
-      FlutterPcmSound.start();
-    }
+    if (!_active || pcm.isEmpty) return;
+    final now = _clock.elapsedMilliseconds;
+    final frames = pcm.length ~/ 2;
+    final start = max(now, _endMs);
+    _pieces.add((start, frames));
+    _endMs = start + frames * 1000 ~/ _rate;
+    unawaited(_channel.invokeMethod<void>('write', {'pcm': pcm}).catchError((_) {}));
   }
 
-  /// No more sound will come for this one: it ends (with silence) once what is queued has played.
+  /// No more sound will come: the speaker closes once what was given has been heard.
   void finish() {
-    _open = false;
-    if (!_feeding && _drained != null) {
-      final d = _drained;
-      _drained = null;
-      if (!d!.isCompleted) d.complete();
+    if (!_active || _finishing) {
+      if (!_active) _complete();
+      return;
     }
+    _finishing = true;
+    final gen = _gen;
+    _channel.invokeMethod<void>('finish').catchError((_) {}).whenComplete(() {
+      if (gen != _gen) return;
+      _active = false;
+      _clock.stop();
+      _complete();
+    });
   }
 
-  /// Completes when everything added so far has been played and [finish] was called (or [stop]).
+  void _complete() {
+    final d = _drained;
+    _drained = null;
+    if (d != null && !d.isCompleted) d.complete();
+  }
+
+  /// Completes when the sound has been heard to its end after [finish] (or when [stop] is called).
   Future<void> drained() {
-    if (!_feeding && _queue.isEmpty && !_open) return Future.value();
+    if (!_active) return Future.value();
     return (_drained ??= Completer<void>()).future;
   }
 
@@ -232,21 +197,17 @@ class PcmOut {
     await drained();
   }
 
-  /// Drops what is queued and silences the speaker at once.
+  /// Cuts the sound at once.
   Future<void> stop() async {
     _gen++;
-    _queue.clear();
-    _open = false;
     _clock.stop();
-    final d = _drained;
-    _drained = null;
-    if (d != null && !d.isCompleted) d.complete();
-    final wasFeeding = _feeding;
-    _feeding = false;
-    if (wasFeeding && _ready) {
-      _ready = false; // release() silences what is already in the speaker's buffer
+    final wasActive = _active;
+    _active = false;
+    _finishing = false;
+    _complete();
+    if (wasActive) {
       try {
-        await FlutterPcmSound.release();
+        await _channel.invokeMethod<void>('stop');
       } catch (_) {}
     }
   }
