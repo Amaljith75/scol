@@ -79,6 +79,34 @@ class _ParentScreenState extends State<ParentScreen> {
   late String _reportLang = appState.lang == 'ml' ? 'ml' : 'en';
   bool _reading = false;
 
+  // The spoken report, prepared as soon as the parent screen opens (the brain's words and the voice), so
+  // Listen starts at once.
+  final Map<String, Future<List<String>>> _prepared = {};
+
+  @override
+  void initState() {
+    super.initState();
+    if (appState.voiceOn) _prepare(_reportLang);
+  }
+
+  Future<List<String>> _prepare(String lang) => _prepared[lang] ??= () async {
+        final tutor = tutorById(appState.tutorId);
+        var lines = weeklyReport(appState, contentStore.bundle, lang);
+        if (appState.askEnabled || appState.teachOn) {
+          final told = await tellProgress(
+            bundle: contentStore.bundle,
+            facts: progressFacts(appState, contentStore.bundle, lang),
+            lang: lang,
+            tutor: tutor,
+            childName: appState.childName,
+            tone: appState.tone,
+          );
+          if (told != null) lines = [told];
+        }
+        appSpeaker?.prefetch(lines, lang, tutor); // the voice is made now, before Listen is tapped
+        return lines;
+      }();
+
   @override
   void dispose() {
     appSpeaker?.stop();
@@ -94,19 +122,11 @@ class _ParentScreenState extends State<ParentScreen> {
     setState(() => _reading = true);
     final tutor = tutorById(appState.tutorId);
     // The tutor brain tells the progress in its own words (if a parent turned the brain on and we are online);
-    // otherwise the report is read as written. Either way in the Edge voice of the child's own tutor.
-    List<String> lines = report;
-    if (appState.askEnabled || appState.teachOn) {
-      final told = await tellProgress(
-        bundle: contentStore.bundle,
-        facts: progressFacts(appState, contentStore.bundle, _reportLang),
-        lang: _reportLang,
-        tutor: tutor,
-        childName: appState.childName,
-        tone: appState.tone,
-      );
-      if (told != null) lines = [told];
-    }
+    // otherwise the report is read as written. Either way in the Gemini voice of the child's own tutor.
+    var lines = report;
+    try {
+      lines = await _prepare(_reportLang);
+    } catch (_) {}
     if (!mounted || !_reading) return;
     await appSpeaker?.say(lines, _reportLang, tutor);
     if (mounted) setState(() => _reading = false);
@@ -155,6 +175,7 @@ class _ParentScreenState extends State<ParentScreen> {
                         appSpeaker?.stop();
                         setState(() {
                           _reportLang = l;
+                          if (appState.voiceOn) _prepare(l);
                           _reading = false;
                         });
                       },
@@ -239,8 +260,8 @@ class _ParentScreenState extends State<ParentScreen> {
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
                   title: const Text('Tutor speaks aloud'),
-                  subtitle: const Text('Every tutor speaks English and Malayalam in a natural Microsoft Edge voice. Lines are made '
-                      'once with internet and kept on the phone; without internet a new line is shown as text.'),
+                  subtitle: const Text('Every tutor speaks English and Malayalam in its own Gemini voice, always the same voice. Lines are '
+                      'made once with internet and kept on the phone; without internet a new line is shown as text.'),
                   value: appState.voiceOn,
                   onChanged: (v) {
                     appState.voiceOn = v;
@@ -253,7 +274,7 @@ class _ParentScreenState extends State<ParentScreen> {
                     padding: const EdgeInsets.only(bottom: 8),
                     child: Text(
                       status.isEmpty
-                          ? 'Voice: Microsoft Edge voices are working. The phone\'s own voice is never used.'
+                          ? 'Voice: Gemini voices are working. The phone\'s own voice is never used.'
                           : 'Voice: the last line could not be made ($status). The tutor shows such lines as text and tries again next time.',
                       style: TextStyle(color: status.isEmpty ? mint : coral, fontSize: 13, fontWeight: FontWeight.w600),
                     ),

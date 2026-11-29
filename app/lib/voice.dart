@@ -1,9 +1,9 @@
 // How the tutors speak. Every character has its own Gemini voice, made on the
 // Scol server (the Gemini key never leaves the server) and kept there, so each
 // line is made once for every child; the phone keeps its copy too, so a lesson
-// heard once works offline. If the Gemini voice cannot be had, the character's
-// Microsoft Edge voice speaks instead. The phone's own voice is never used:
-// without internet a new line is shown as text only.
+// heard once works offline. Only that Gemini voice is used, so a character never
+// changes voice. The phone's own voice is never used: when a line cannot be made
+// (no internet, the server busy), it is shown as text only.
 // While a line plays, [Speaker.mouth] follows the loudness of the sound itself
 // (so the mouth moves with the words) and [Speaker.progress] says how far
 // through the line the voice is (so the tutor touches the board on the word).
@@ -17,7 +17,6 @@ import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import 'brain.dart' show deviceId;
 import 'content.dart';
@@ -152,14 +151,10 @@ class VoiceSpeaker implements Speaker {
   final ValueNotifier<double> _mouth = ValueNotifier(0);
   final ValueNotifier<double> _progress = ValueNotifier(0);
   AudioPlayer? _player; // a fresh player for every line, so an old line can never block a new one
-  Map<String, Set<String>> _index = {};
-  DateTime _indexAt = DateTime.fromMillisecondsSinceEpoch(0); // when the list of ready-made files was last fetched
-  final Set<String> _missing = {}; // ready-made files looked for and not found, so we ask only once
   final Map<String, Future<Source?>> _making = {}; // lines being fetched right now, so two asks share one fetch
   final Map<String, List<double>?> _envelopes = {};
   String? _dir;
   int _gen = 0;
-  static const _indexKey = 'voice_index_v1';
   static final _noise = RegExp(
       r'[\u{1F000}-\u{1FFFF}\u{2190}-\u{21FF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}]',
       unicode: true);
@@ -175,28 +170,7 @@ class VoiceSpeaker implements Speaker {
 
   Future<void> init() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final cached = prefs.getString(_indexKey);
-      if (cached != null) _index = _parseIndex(cached);
       if (!kIsWeb) _dir = (await getApplicationSupportDirectory()).path;
-    } catch (_) {}
-    unawaited(_refreshIndex());
-  }
-
-  Map<String, Set<String>> _parseIndex(String body) {
-    final j = (jsonDecode(body) as Map).cast<String, dynamic>();
-    return j.map((k, v) => MapEntry(k, (v as List).map((e) => '$e').toSet()));
-  }
-
-  Future<void> _refreshIndex() async {
-    try {
-      final res = await http.get(Uri.parse('${rawBase}voice/index.json')).timeout(const Duration(seconds: 8));
-      if (res.statusCode != 200) return;
-      _index = _parseIndex(res.body);
-      _indexAt = DateTime.now();
-      _missing.clear();
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(_indexKey, res.body);
     } catch (_) {}
   }
 
@@ -255,51 +229,7 @@ class VoiceSpeaker implements Speaker {
     }
   }
 
-  /// The ready-made sound file for a line, downloading it if needed. Null if there is none.
-  Future<Source?> _clip(TutorCharacter tutor, String lang, String text) async {
-    final voice = tutor.voiceFor(lang);
-    if (voice.isEmpty || voiceTone() != 'normal') return null;
-    final id = clipId(voice, lang, text);
-    final listed = _index[tutor.id]?.contains(id) ?? false;
-    if (!listed && (!tutor.readyMade || _missing.contains(id))) return null;
-    final url = '${rawBase}voice/${tutor.id}/$id.mp3';
-    try {
-      if (kIsWeb || _dir == null) return listed ? UrlSource(url) : null;
-      final file = File('$_dir/voice_${tutor.id}_$id.mp3');
-      if (await file.exists()) return DeviceFileSource(file.path);
-      final res = await http.get(Uri.parse(url)).timeout(const Duration(seconds: 8));
-      if (res.statusCode == 404) _missing.add(id);
-      if (res.statusCode != 200) return null;
-      return DeviceFileSource((await _save('voice_${tutor.id}_$id.mp3', res.bodyBytes)).path);
-    } catch (_) {
-      return null;
-    }
-  }
-
-  /// The character's Edge voice, made on the phone (needs internet): the stand-in when Gemini cannot speak.
-  Future<Source?> _edge(TutorCharacter tutor, String lang, String text, {int tries = 2}) async {
-    final voice = tutor.voiceFor(lang);
-    if (voice.isEmpty || !voice.endsWith('Neural') || kIsWeb || _dir == null) return null;
-    final shift = toneShift[voiceTone()] ?? const [0, 0];
-    final rate = shiftProsody(tutor.rate, shift[0], '%');
-    final pitch = shiftProsody(tutor.pitch, shift[1], 'Hz');
-    final name = 'live_${clipId('$voice|$rate|$pitch', lang, text)}.mp3';
-    final file = File('$_dir/$name');
-    if (await file.exists()) return DeviceFileSource(file.path);
-    for (var attempt = 0; attempt < tries; attempt++) {
-      try {
-        final bytes = await edgeSpeak(spokenText(text, lang), voice, rate: rate, pitch: pitch)
-            .timeout(const Duration(seconds: 20));
-        return DeviceFileSource((await _save(name, bytes)).path);
-      } catch (e) {
-        voiceStatus.value = 'Edge voice: ${describeVoiceError(e)}';
-        if (attempt + 1 < tries) await Future<void>.delayed(Duration(milliseconds: 600 * (attempt + 1)));
-      }
-    }
-    return null;
-  }
-
-  /// The best sound for a line: the Gemini voice, else a ready-made file, else the Edge voice.
+  /// The sound for a line: always the character's own Gemini voice (never Edge or the phone's voice).
   /// Null means the line stays silent (shown as text). Two asks for one line share one fetch.
   Future<Source?> _source(TutorCharacter tutor, String lang, String text, {bool natural = false}) {
     final key = '${tutor.id}|${voiceTone()}|$lang|$natural|$text';
@@ -307,7 +237,12 @@ class VoiceSpeaker implements Speaker {
     if (running != null) return running;
     final made = () async {
       try {
-        return await _gemini(tutor, lang, text, natural: natural) ?? await _clip(tutor, lang, text) ?? await _edge(tutor, lang, text);
+        // Only the character's own Gemini voice, so a tutor never changes voice in the middle of a lesson.
+        // One more try after a short wait (the server may be busy); otherwise the line stays as text.
+        final first = await _gemini(tutor, lang, text, natural: natural);
+        if (first != null) return first;
+        await Future<void>.delayed(const Duration(milliseconds: 1200));
+        return await _gemini(tutor, lang, text, natural: natural);
       } finally {
         _making.remove(key);
       }
@@ -327,7 +262,6 @@ class VoiceSpeaker implements Speaker {
         if (t.replaceAll(_noise, '').trim().isNotEmpty) ..._pieces(t),
     ];
     () async {
-      if (DateTime.now().difference(_indexAt) > const Duration(minutes: 10)) unawaited(_refreshIndex());
       // Three at a time, in the order the child will hear them.
       var next = 0;
       Future<void> worker() async {

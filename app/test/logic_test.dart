@@ -108,10 +108,10 @@ void main() {
       expect(b.phrase('tryLater', 'ml'), isNotEmpty);
     });
 
-    test('Class 3 EVS has four chapters, English medium, each lesson with a story and a picture', () {
+    test('Class 3 EVS has eight chapters (Part 1 and Part 2), English medium, each lesson with a story and a picture', () {
       final b = loadBundle();
       final evs = b.subjectsFor('kerala-scert', 3).firstWhere((s) => s.key == 'evs');
-      expect(evs.chapters.length, 4);
+      expect(evs.chapters.length, 8);
       expect(evs.palette, isNotEmpty);
       for (final l in evs.lessons) {
         expect(l.alts.keys.toSet(), {'story', 'picture'}, reason: l.id);

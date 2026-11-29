@@ -172,8 +172,13 @@ On the home screen the tutor greets the child by name and time of day in one flo
 `nextLesson`, `tapGo` in `phrases.json`). Now and then (about one line in seven, never close together, never before a
 short word of praise) the tutor takes a quiet breath or a soft sigh before speaking (`breathPcm` in `pcm_out.dart`).
 
-If Gemini cannot make a line (no internet, a limit), the character's Edge voice says it, and Mio's ready-made Edge files
-cover her written lines offline. The phone's own voice is never used.
+**One fixed voice per character.** A tutor only ever speaks in its own Gemini voice (Mio Aoede, Leo Puck,
+Yuki Kore, Ruby Zephyr, Ollie Charon), so it never changes voice mid-lesson. If a line cannot be made (no
+internet, the server busy), the phone tries once more and otherwise shows the line as text. The Edge voices and
+Mio's ready-made Edge files are no longer used. The phone's own voice is never used.
+
+**The weekly report** is prepared when the parent screen opens: the tutor brain's words and the voice for them
+are made in the background, so Listen starts at once.
 
 **The mouth and the board follow the voice.** While a line plays, the app reads the loudness of the sound to open and
 close the mouth, and follows how far through the line the voice is. The brain gives each board touch the word it
