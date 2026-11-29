@@ -684,7 +684,15 @@ async function anySpeech(text: string, voice: string, style: string, lang: strin
   for (const kind of order) {
     if (kind === "tts" && Date.now() < ttsRestUntil) continue;
     try {
-      if (kind === "live") return [await liveSpeech(text, voice, style, lang), "gemini-live"];
+      if (kind === "live") {
+        // The Live voice now and then says something else (it is checked); a second try nearly always reads it.
+        try {
+          return [await liveSpeech(text, voice, style, lang), "gemini-live"];
+        } catch (first) {
+          errors.push(String(first).slice(0, 200));
+          return [await liveSpeech(text, voice, style, lang), "gemini-live"];
+        }
+      }
       return [await geminiSpeech(text, voice, style), "gemini"];
     } catch (e) {
       const why = String(e);
