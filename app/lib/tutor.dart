@@ -289,12 +289,38 @@ class TutorDirector extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Questions already answered (by place in the lesson): going forward again after Back skips them,
+  /// so a score is never counted twice.
+  final Set<int> _answered = {};
+
   /// The child tapped Next / Continue.
   void next() {
     if (phase == Phase.talking || phase == Phase.feedback) {
       _index++;
+      while (_index < _queue.length && _answered.contains(_index)) {
+        _index++;
+      }
       _enter();
     }
+  }
+
+  /// Where Back goes: the teaching step before this one, or -1 if there is none.
+  int get _backTo {
+    for (var i = _index - 1; i >= 0; i--) {
+      if (!_queue[i].step.isAsk) return i;
+    }
+    return -1;
+  }
+
+  /// True when there is an earlier teaching step to go back to (not on the finish screen).
+  bool get canGoBack => phase != Phase.finished && _backTo >= 0;
+
+  /// The child tapped Back: show and explain the previous teaching step again.
+  void back() {
+    final i = _backTo;
+    if (i < 0 || phase == Phase.finished) return;
+    _index = i;
+    _enter();
   }
 
   /// The tutor explains something extra (for example from the tutor brain) and stays on this step.
@@ -379,6 +405,7 @@ class TutorDirector extends ChangeNotifier {
 
   void _finishQuestion(String outcome, int millis) {
     final q = question!;
+    _answered.add(_index);
     questions++;
     if (outcome == 'first') firstTryRight++;
     recordFor(q.concept).record(
@@ -403,6 +430,7 @@ class TutorDirector extends ChangeNotifier {
   void rateThink(bool gotIt) {
     if (phase != Phase.thinkReveal) return;
     recordFor(question!.concept).record(form: 'think', outcome: gotIt ? 'first' : 'failed', day: day);
+    _answered.add(_index);
     _index++;
     _enter();
   }

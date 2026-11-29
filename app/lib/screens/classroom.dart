@@ -113,8 +113,8 @@ class _ClassroomScreenState extends State<ClassroomScreen> with WidgetsBindingOb
     _lastPhase = d.phase;
     _fetchTeaching();
     _planTour();
-    // Open the tutor's live voice now, so the first line starts at once.
-    if (appState.voiceOn) (appSpeaker is LiveSpeaker ? appSpeaker as LiveSpeaker : null)?.warm(d.lang, d.tutor);
+    // This lesson gets a fresh live voice of its own, opened now so the first line starts at once.
+    if (appState.voiceOn) _liveVoice?.claim(this, d.lang, d.tutor);
     d.speaker?.speaking.addListener(_speakingChanged);
     d.speaker?.progress.addListener(_followVoice);
     // While this lesson plays, get the next one ready (its teaching and voices), so tapping on is quick.
@@ -318,6 +318,7 @@ class _ClassroomScreenState extends State<ClassroomScreen> with WidgetsBindingOb
       final newDay = appState.finishLesson(widget.lesson.id, d.starsEarned, d.xpEarned);
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
+        _liveVoice?.release(this); // free the voice first, so the celebration's cheer is not cut off later
         Navigator.of(context).pushReplacement(MaterialPageRoute(
             builder: (_) => CelebrationScreen(stars: d.starsEarned, xp: d.xpEarned, newDay: newDay)));
       });
@@ -346,6 +347,7 @@ class _ClassroomScreenState extends State<ClassroomScreen> with WidgetsBindingOb
     _tourTimer?.cancel();
     _warmTimer?.cancel();
     _stopLive();
+    _liveVoice?.release(this); // leaving the lesson: the tutor stops at once
     d.speaker?.speaking.removeListener(_speakingChanged);
     d.speaker?.progress.removeListener(_followVoice);
     boardTargets.value = {};
@@ -364,7 +366,12 @@ class _ClassroomScreenState extends State<ClassroomScreen> with WidgetsBindingOb
 
   @override
   Widget build(BuildContext context) {
-    return ListenableBuilder(
+    // The system Back gesture leaves the lesson too: the tutor stops at once.
+    return PopScope(
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) _liveVoice?.release(this);
+      },
+      child: ListenableBuilder(
       listenable: d,
       builder: (context, _) {
         final lang = d.lang;
@@ -388,7 +395,10 @@ class _ClassroomScreenState extends State<ClassroomScreen> with WidgetsBindingOb
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                     Row(children: [
                       IconButton(
-                          onPressed: () => Navigator.of(context).pop(),
+                          onPressed: () {
+                            _liveVoice?.release(this); // stop talking the moment the lesson is left
+                            Navigator.of(context).pop();
+                          },
                           icon: const Icon(Icons.close_rounded, size: 30, color: ink)),
                       Expanded(
                         child: ClipRRect(
@@ -497,7 +507,7 @@ class _ClassroomScreenState extends State<ClassroomScreen> with WidgetsBindingOb
                       ),
                     ),
                     const SizedBox(height: 12),
-                    _controls(lang),
+                    _withBack(_controls(lang), lang),
                   ]),
                 ),
               ),
@@ -507,6 +517,7 @@ class _ClassroomScreenState extends State<ClassroomScreen> with WidgetsBindingOb
           ),
         );
       },
+    ),
     );
   }
 
@@ -590,6 +601,8 @@ class _ClassroomScreenState extends State<ClassroomScreen> with WidgetsBindingOb
     if (v == null) return Text(widget.subject.icon, style: const TextStyle(fontSize: 64));
     return SoftCard(key: ValueKey(v.toString()), child: VisualView(v));
   }
+
+  LiveSpeaker? get _liveVoice => appSpeaker is LiveSpeaker ? appSpeaker as LiveSpeaker : null;
 
   /// What is on the board now, in words, for the live tutor.
   String get _boardNow {
@@ -716,6 +729,33 @@ class _ClassroomScreenState extends State<ClassroomScreen> with WidgetsBindingOb
         child: Text(tr(key, lang),
             textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFF6B6F80), fontWeight: FontWeight.w600)),
       );
+
+  /// A Back button beside the lesson's buttons: to see and hear the previous teaching step again.
+  Widget _withBack(Widget controls, String lang) {
+    final show = d.canGoBack &&
+        (d.phase == Phase.talking || d.phase == Phase.feedback || d.phase == Phase.asking || d.phase == Phase.thinkAsk);
+    if (!show) return controls;
+    return Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+      Semantics(
+        button: true,
+        label: tr('back', lang),
+        child: SizedBox(
+          width: 64,
+          child: Chunky(
+            color: Colors.white,
+            padding: const EdgeInsets.symmetric(vertical: 14),
+            onTap: () {
+              _goHome();
+              d.back();
+            },
+            child: const Text('◀', style: TextStyle(color: ink, fontSize: 18)),
+          ),
+        ),
+      ),
+      const SizedBox(width: 10),
+      Expanded(child: controls),
+    ]);
+  }
 
   Widget _controls(String lang) {
     final q = d.question;

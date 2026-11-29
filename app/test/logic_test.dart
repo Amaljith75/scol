@@ -266,6 +266,33 @@ void main() {
       expect(langOf(d.bubble), 'ml');
     });
 
+    test('Back shows the previous teaching step, and going on again does not re-score answered questions', () {
+      final lesson = mathsLessons(loadBundle()).first;
+      final d = make(lesson, {});
+      expect(d.canGoBack, isFalse); // nothing before the first step
+      d.next(); // second teaching step
+      final second = d.current;
+      while (d.phase != Phase.asking) {
+        d.next();
+      }
+      final q = d.question!;
+      d.answer(q.answer); // right first time
+      expect(d.questions, 1);
+      expect(d.canGoBack, isTrue);
+      d.back();
+      expect(d.phase, Phase.talking);
+      expect(d.current!.isAsk, isFalse);
+      // Forward again: teaching steps are shown, the answered question is skipped, the score stays.
+      var guard = 0;
+      while (!identical(d.current, q) && d.phase != Phase.finished && guard++ < 50) {
+        if (d.phase == Phase.asking) break;
+        d.next();
+      }
+      expect(identical(d.current, q), isFalse);
+      expect(d.questions, 1);
+      expect(second, isNotNull);
+    });
+
     test('after a repeated mistake the tutor explains another way and remembers if it worked', () {
       final b = loadBundle();
       final lesson = mathsLessons(b).first;

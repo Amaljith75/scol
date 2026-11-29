@@ -134,7 +134,7 @@ def finish_picture(visual, text, chapter_dir):
     if not visual or visual.get("kind") != "picture":
         return visual
     prompt = (text or {}).get("en") or next(iter((text or {}).values()), "")
-    name = "p-" + hashlib.sha1(prompt.encode("utf-8")).hexdigest()[:12] + ".png"
+    name = "p2-" + hashlib.sha1(prompt.encode("utf-8")).hexdigest()[:12] + ".png"
     img = chapter_dir / "images" / name
     return {**visual, "prompt": prompt, "image": str(img.relative_to(ROOT)).replace("\\", "/")}
 
