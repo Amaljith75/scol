@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import '../content.dart';
 import '../brain.dart';
 import '../live.dart';
+import '../live_speaker.dart';
 import '../report.dart';
 import '../reminders.dart';
 import '../sounds.dart';
@@ -112,6 +113,8 @@ class _ClassroomScreenState extends State<ClassroomScreen> with WidgetsBindingOb
     _lastPhase = d.phase;
     _fetchTeaching();
     _planTour();
+    // Open the tutor's live voice now, so the first line starts at once.
+    if (appState.voiceOn) (appSpeaker is LiveSpeaker ? appSpeaker as LiveSpeaker : null)?.warm(d.lang, d.tutor);
     d.speaker?.speaking.addListener(_speakingChanged);
     d.speaker?.progress.addListener(_followVoice);
     // While this lesson plays, get the next one ready (its teaching and voices), so tapping on is quick.
@@ -611,7 +614,8 @@ class _ClassroomScreenState extends State<ClassroomScreen> with WidgetsBindingOb
     }
     if (_liveStarting) return;
     setState(() => _liveStarting = true);
-    appSpeaker?.stop();
+    // The two-way talk takes over the tutor's voice; the voice-only session closes so the two never overlap.
+    (appSpeaker is LiveSpeaker ? appSpeaker as LiveSpeaker : null)?.pause();
     final talk = LiveTalk(
       server: contentStore.bundle.brain,
       tutor: d.tutor,
@@ -629,9 +633,12 @@ class _ClassroomScreenState extends State<ClassroomScreen> with WidgetsBindingOb
       return;
     }
     if (!ok) {
+      final why = talk.problem;
       talk.dispose();
+      (appSpeaker is LiveSpeaker ? appSpeaker as LiveSpeaker : null)?.resume();
       setState(() => _liveStarting = false);
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('liveLessonFailed', d.lang))));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('${tr('liveLessonFailed', d.lang)}\n(${_whyLive(why)})')));
       return;
     }
     talk.addListener(_liveChanged);
@@ -649,10 +656,20 @@ class _ClassroomScreenState extends State<ClassroomScreen> with WidgetsBindingOb
     if (talk.state == LiveState.ended || talk.state == LiveState.failed) _stopLive();
   }
 
+  /// The reason a live talk did not start, in plain words for the parent.
+  String _whyLive(String problem) {
+    if (problem.contains('microphone')) return 'the microphone is not allowed for Scol';
+    if (problem.contains('limit') || problem.contains('429')) return 'today\'s live talk limit was reached';
+    if (problem.contains('did not answer')) return 'Gemini Live did not answer';
+    if (problem.contains('SocketException') || problem.contains('Failed host lookup')) return 'no internet';
+    return problem.length > 80 ? problem.substring(0, 80) : problem;
+  }
+
   void _stopLive() {
     final talk = _live;
     d.live = null;
     _live = null;
+    (appSpeaker is LiveSpeaker ? appSpeaker as LiveSpeaker : null)?.resume();
     if (talk != null) {
       talk.removeListener(_liveChanged);
       unawaited(talk.end().whenComplete(talk.dispose));

@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -10,6 +11,7 @@ import 'package:scol/brain.dart';
 import 'package:scol/content.dart';
 import 'package:scol/edge_voice.dart';
 import 'package:scol/live.dart';
+import 'package:scol/live_speaker.dart';
 import 'package:scol/mastery.dart';
 import 'package:scol/pcm_out.dart';
 import 'package:scol/report.dart';
@@ -660,5 +662,34 @@ void main() {
       expect(setup.containsKey('outputAudioTranscription'), isTrue);
       expect(setup.containsKey('realtimeInputConfig'), isFalse);
     });
+    test('the live voice falls back to kept lines when no live session can be had', () async {
+      final kept = _RecordingSpeaker();
+      final live = LiveSpeaker(fallback: kept, server: () => const {}); // no server: no live session
+      await live.say(['Hello there.'], 'en', fallbackTutor);
+      expect(kept.said, ['Hello there.']);
+      // It rests after a failed start, so a second line goes straight to the kept lines.
+      await live.say(['Next line.'], 'en', fallbackTutor);
+      expect(kept.said, ['Hello there.', 'Next line.']);
+      live.prefetch(['A', 'B'], 'en', fallbackTutor); // spoken live: nothing is made ahead
+      expect(kept.prefetched, isEmpty);
+    });
 });
+}
+
+class _RecordingSpeaker implements Speaker {
+  final said = <String>[];
+  final prefetched = <String>[];
+  @override
+  final ValueNotifier<bool> speaking = ValueNotifier(false);
+  @override
+  final ValueNotifier<double> mouth = ValueNotifier(0);
+  @override
+  final ValueNotifier<double> progress = ValueNotifier(0);
+  @override
+  Future<void> say(List<String> parts, String lang, TutorCharacter tutor, {bool natural = false}) async =>
+      said.add(parts.join(' '));
+  @override
+  void prefetch(Iterable<String> texts, String lang, TutorCharacter tutor) => prefetched.addAll(texts);
+  @override
+  void stop() {}
 }

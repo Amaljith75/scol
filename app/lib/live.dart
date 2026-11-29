@@ -72,6 +72,7 @@ class LiveTalk extends ChangeNotifier {
     this.notes = '',
     this.progress = '',
     this.lessonMode = false,
+    this.listen = true,
   });
 
   final Map<String, dynamic> server;
@@ -86,6 +87,17 @@ class LiveTalk extends ChangeNotifier {
   /// Teaching a lesson live: the lesson screen sends each step with [teach]; the tutor does not greet on its own.
   final bool lessonMode;
 
+  /// False: the tutor's voice only (no microphone), used to speak the lessons.
+  final bool listen;
+
+  /// How far through the line given to [teach] the tutor has spoken, 0 to 1 (from what it says it said).
+  final ValueNotifier<double> said = ValueNotifier(0);
+  int _expect = 1;
+  int _heard = 0;
+  bool _turnOver = true;
+  Completer<void>? _turn;
+  bool _drop = false; // what is left of a turn that was cut off: not played
+
   LiveState state = LiveState.idle;
   String problem = '';
   final List<LiveLine> lines = [];
@@ -97,7 +109,8 @@ class LiveTalk extends ChangeNotifier {
   final ValueNotifier<bool> speaking = ValueNotifier(false);
 
   WebSocket? _ws;
-  final AudioRecorder _rec = AudioRecorder();
+  AudioRecorder? _recorder; // made only when this talk listens
+  AudioRecorder get _rec => _recorder ??= AudioRecorder();
   StreamSubscription<Uint8List>? _mic;
   Completer<bool>? _ready;
   Future<void> _out = Future.value(); // keeps the tutor's sound in order
@@ -151,7 +164,7 @@ class LiveTalk extends ChangeNotifier {
       final pass = (jsonDecode(utf8.decode(res.bodyBytes)) as Map).cast<String, dynamic>();
       final token = '${pass['token'] ?? ''}';
       if (token.isEmpty) throw StateError('no pass');
-      if (!await _rec.hasPermission()) throw StateError('microphone');
+      if (listen && !await _rec.hasPermission()) throw StateError('microphone');
 
       _ws = await WebSocket.connect('${pass['url']}?access_token=${Uri.encodeQueryComponent(token)}')
           .timeout(const Duration(seconds: 12));
@@ -163,16 +176,18 @@ class LiveTalk extends ChangeNotifier {
         throw StateError('Gemini Live did not answer');
       }
 
-      final stream = await _rec.startStream(const RecordConfig(
-        encoder: AudioEncoder.pcm16bits,
-        sampleRate: 16000,
-        numChannels: 1,
-        echoCancel: true,
-        noiseSuppress: true,
-        autoGain: true,
-        androidConfig: AndroidRecordConfig(audioSource: AndroidAudioSource.voiceCommunication),
-      ));
-      _mic = stream.listen(_sendMic);
+      if (listen) {
+        final stream = await _rec.startStream(const RecordConfig(
+          encoder: AudioEncoder.pcm16bits,
+          sampleRate: 16000,
+          numChannels: 1,
+          echoCancel: true,
+          noiseSuppress: true,
+          autoGain: true,
+          androidConfig: AndroidRecordConfig(audioSource: AndroidAudioSource.voiceCommunication),
+        ));
+        _mic = stream.listen(_sendMic);
+      }
       _ticker = Timer.periodic(const Duration(milliseconds: 33), (_) => _tick());
       _set(LiveState.live);
       // The tutor speaks first (in a lesson, the lesson screen sends the first step instead).
@@ -203,10 +218,18 @@ class LiveTalk extends ChangeNotifier {
   }
 
   /// In a lesson: the screen moved on. The tutor stops what it was saying and teaches this now.
-  void teach(String what, {String board = ''}) {
+  /// Completes when the tutor has finished saying it (or was cut off).
+  Future<void> teach(String what, {String board = ''}) {
     final clean = what.trim();
-    if (clean.isEmpty || !isLive) return;
+    if (clean.isEmpty || !isLive) return Future.value();
+    if (!_turnOver || _playing) _drop = true; // the rest of the old turn may still arrive
     _interrupt();
+    _endTurn();
+    final turn = _turn = Completer<void>();
+    _turnOver = false;
+    _expect = max(1, clean.length);
+    _heard = 0;
+    said.value = 0;
     sendText(
         [
           '[SCREEN]',
@@ -214,6 +237,15 @@ class LiveTalk extends ChangeNotifier {
           'Say this to the child now: $clean',
         ].join(' '),
         show: false);
+    return turn.future;
+  }
+
+  void _endTurn() {
+    final t = _turn;
+    _turn = null;
+    _turnOver = true;
+    said.value = 1;
+    if (t != null && !t.isCompleted) t.complete();
   }
 
   /// Sends typed words (or an instruction) as the child's turn.
@@ -250,11 +282,20 @@ class LiveTalk extends ChangeNotifier {
       }
       final content = (msg['serverContent'] as Map?)?.cast<String, dynamic>();
       if (content == null) return;
+      if (_drop) {
+        // Leftovers of a turn that was cut off: skip them until that turn is over.
+        if (content['interrupted'] == true || content['turnComplete'] == true) _drop = false;
+        return;
+      }
       if (content['interrupted'] == true) _interrupt();
       final heard = (content['inputTranscription'] as Map?)?['text'];
       if (heard is String && heard.trim().isNotEmpty) _appendLine(true, heard);
       final said = (content['outputTranscription'] as Map?)?['text'];
-      if (said is String && said.trim().isNotEmpty) _appendLine(false, said);
+      if (said is String && said.trim().isNotEmpty) {
+        _appendLine(false, said);
+        _heard += said.length;
+        if (!_turnOver) this.said.value = min(0.97, _heard / _expect);
+      }
       final parts = ((content['modelTurn'] as Map?)?['parts'] as List?) ?? const [];
       for (final p in parts) {
         final inline = (p as Map)['inlineData'] as Map?;
@@ -265,7 +306,11 @@ class LiveTalk extends ChangeNotifier {
       }
       if (content['turnComplete'] == true) {
         _closeLines();
-        _out = _out.then((_) => PcmOut.instance.finish()); // the tutor's turn ends once its sound has played
+        _turnOver = true;
+        _out = _out.then((_) {
+          PcmOut.instance.finish(); // the tutor's turn ends once its sound has played
+          if (!_playing) _endTurn(); // a turn with no sound at all
+        });
       }
     } catch (_) {
       // one odd message must not end the talk
@@ -304,6 +349,7 @@ class LiveTalk extends ChangeNotifier {
             speaking.value = false;
             mouth.value = 0;
           }
+          if (_turnOver) _endTurn();
         }());
       }
       _envelope.addAll(pcmEnvelope(pcm, _rate));
@@ -331,7 +377,9 @@ class LiveTalk extends ChangeNotifier {
 
   /// The child tapped to stop the tutor: quiet now, and the microphone opens.
   void hush() {
-    if (_playing) _interrupt();
+    if (!_turnOver || _playing) _drop = true;
+    _interrupt();
+    _endTurn();
   }
 
   void _onClosed() {
@@ -343,12 +391,13 @@ class LiveTalk extends ChangeNotifier {
   }
 
   Future<void> _shutdown() async {
+    _endTurn();
     _ticker?.cancel();
     _ticker = null;
     await _mic?.cancel();
     _mic = null;
     try {
-      await _rec.stop();
+      await _recorder?.stop();
     } catch (_) {}
     final ws = _ws;
     _ws = null;
@@ -372,7 +421,7 @@ class LiveTalk extends ChangeNotifier {
   @override
   void dispose() {
     unawaited(_shutdown());
-    unawaited(_rec.dispose());
+    unawaited(_recorder?.dispose());
     super.dispose();
   }
 }

@@ -289,7 +289,7 @@ async function withinLimits(device: string, kind = ""): Promise<Response | null>
   const [deviceLimit, dailyLimit] = kind === "tts"
     ? [Number(env("BRAIN_TTS_DEVICE_LIMIT", "400")), Number(env("BRAIN_TTS_DAILY_LIMIT", "8000"))]
     : kind === "live"
-    ? [30, 600] // live talks per phone and for everyone, per day
+    ? [200, 4000] // live sessions per phone and for everyone, per day (every lesson speaks through one)
     : [Number(env("BRAIN_DEVICE_LIMIT", "40")), Number(env("BRAIN_DAILY_LIMIT", "1000"))];
   try {
     const [mine, all] = await countHit(kind ? `${kind}:${device}` : device);
@@ -679,8 +679,11 @@ export function notTheLine(text: string, said: string, seconds: number): string 
 /** The Live voice first when asked (greetings) or while the speech models are out of quota; each backs up the other. */
 async function anySpeech(text: string, voice: string, style: string, lang: string, live: boolean): Promise<[Uint8Array, string]> {
   const errors: string[] = [];
-  const useLive = live || Date.now() < ttsRestUntil;
-  const order: Array<"live" | "tts"> = useLive ? ["live", "tts"] : ["tts", "live"];
+  // The phone now speaks lessons through one Gemini Live session; this per-line path is only a backup.
+  // The Live voice is not used here any more: asked to read a line, it often answers it instead, and
+  // many short Live sessions at once use up the key's live limit that the phone's tutor needs.
+  void live;
+  const order: Array<"live" | "tts"> = ["tts"];
   for (const kind of order) {
     if (kind === "tts" && Date.now() < ttsRestUntil) continue;
     try {

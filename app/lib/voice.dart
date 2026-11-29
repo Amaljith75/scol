@@ -151,6 +151,7 @@ class VoiceSpeaker implements Speaker {
   final ValueNotifier<double> _mouth = ValueNotifier(0);
   final ValueNotifier<double> _progress = ValueNotifier(0);
   AudioPlayer? _player; // a fresh player for every line, so an old line can never block a new one
+  DateTime _restUntil = DateTime(0); // after a limit, no new lines are asked for until then
   final Map<String, Future<Source?>> _making = {}; // lines being fetched right now, so two asks share one fetch
   final Map<String, List<double>?> _envelopes = {};
   String? _dir;
@@ -199,6 +200,8 @@ class VoiceSpeaker implements Speaker {
     final file = File('$_dir/$name');
     if (await file.exists()) return DeviceFileSource(file.path);
     if (url.isEmpty) return null;
+    // The server said it is at a limit: do not ask again for a while (asking only uses up more).
+    if (DateTime.now().isBefore(_restUntil)) return null;
     try {
       final res = await http
           .post(Uri.parse(url),
@@ -214,7 +217,12 @@ class VoiceSpeaker implements Speaker {
               }))
           .timeout(const Duration(seconds: 30));
       if (res.statusCode != 200) {
-        voiceStatus.value = 'Gemini voice: the server answered ${res.statusCode}';
+        if (res.statusCode == 429 || res.statusCode == 503) {
+          _restUntil = DateTime.now().add(const Duration(minutes: 10));
+          voiceStatus.value = 'Gemini voice is resting (a daily limit was reached); lines show as text for now';
+        } else {
+          voiceStatus.value = 'Gemini voice: the server answered ${res.statusCode}';
+        }
         return null;
       }
       final where = '${(jsonDecode(utf8.decode(res.bodyBytes)) as Map)['url'] ?? ''}';
@@ -238,10 +246,7 @@ class VoiceSpeaker implements Speaker {
     final made = () async {
       try {
         // Only the character's own Gemini voice, so a tutor never changes voice in the middle of a lesson.
-        // One more try after a short wait (the server may be busy); otherwise the line stays as text.
-        final first = await _gemini(tutor, lang, text, natural: natural);
-        if (first != null) return first;
-        await Future<void>.delayed(const Duration(milliseconds: 1200));
+        // No retry: when the server is busy or at a limit, asking again only makes it worse.
         return await _gemini(tutor, lang, text, natural: natural);
       } finally {
         _making.remove(key);
@@ -262,7 +267,9 @@ class VoiceSpeaker implements Speaker {
         if (t.replaceAll(_noise, '').trim().isNotEmpty) ..._pieces(t),
     ];
     () async {
-      // Three at a time, in the order the child will hear them.
+      // One at a time, and only the next few lines: never a burst of requests.
+      if (DateTime.now().isBefore(_restUntil)) return;
+      if (lines.length > 4) lines.removeRange(4, lines.length);
       var next = 0;
       Future<void> worker() async {
         while (next < lines.length) {
@@ -271,7 +278,7 @@ class VoiceSpeaker implements Speaker {
         }
       }
 
-      await Future.wait([worker(), worker(), worker()]);
+      await worker();
     }();
   }
 
