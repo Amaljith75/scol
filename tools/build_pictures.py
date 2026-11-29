@@ -155,12 +155,14 @@ def draw_pollinations(prompt):
     return data
 
 
-# Which services can draw, in the order they are tried: Gemini and OpenRouter with their keys,
-# then Pollinations, which needs none (set SCOL_PICTURES_FREE=0 to leave it out).
+# Which services can draw, in the order they are tried: Gemini and OpenRouter with their keys.
+# Pollinations (free, no key) is off by default: its pictures came out blurred, vague and watermarked,
+# and a wrong picture teaches less than the clear emoji the app shows until a real one is drawn.
+# Set SCOL_PICTURES_FREE=1 to try it anyway.
 PAINTERS = [(n, f) for n, key, f in (("Gemini", "GEMINI_API_KEY", draw_gemini),
                                      ("OpenRouter", "OPENROUTER_API_KEY", draw_openrouter))
             if os.environ.get(key)]
-if os.environ.get("SCOL_PICTURES_FREE", "1") != "0":
+if os.environ.get("SCOL_PICTURES_FREE", "0") == "1":
     PAINTERS.append(("Pollinations", draw_pollinations))
 _tired = set()  # painters that said their limit is reached
 

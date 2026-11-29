@@ -182,6 +182,13 @@ the phone still play, and anything else is shown as text; after a refused start 
 trying again, and after a "limit" answer from the server it asks for no new voice lines for ten minutes. The Live
 button in a lesson opens a separate two-way talk with the microphone; the voice-only session closes while it runs.
 
+**A fresh voice for every lesson.** Each lesson claims the live voice when it opens and gets a new session, so
+the tutor never carries on with the lesson before; leaving a lesson (the close button, the Back gesture or
+finishing it) stops the voice at once and ends that session.
+
+**Back in a lesson.** The ◀ button beside Next shows and explains the previous teaching step again. Going forward
+again skips questions already answered, so nothing is scored twice.
+
 The server's per-line voice (`mode: speak`) now uses Gemini speech only. Its Live-voice backup was removed: asked to
 read a line, the Live model often answered it instead ("now can you point to the healthy food"), and dozens of short
 Live sessions at once used up the key's live limit, which made the lesson's Live button fail.

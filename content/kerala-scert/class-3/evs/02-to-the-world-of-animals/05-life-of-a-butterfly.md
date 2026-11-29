@@ -19,7 +19,7 @@ visual: picture 🐛 🍃
 ## say
 en: Then the larva makes a hard case around itself. This stage is the pupa. Inside, a big change is happening.
 ml: തുടർന്ന് ലാർവ തിന് ചുറ്റും ഒരു ഉറപ്പുളള കൂട് ഉണ്ടാക്കുന്നു. ഈ ഘട്ടമാണ് പ്യൂപ്പ. ഇതിനുള്ളിൽ വലിയ മാറ്റങ്ങൾ നടക്കുന്നു.
-visual: picture 🫘
+visual: picture 🐛 🍂 🦋
 
 ## say
 en: At last, a butterfly comes out of the pupa! So a butterfly's life goes: egg, larva, pupa, butterfly.

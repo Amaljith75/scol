@@ -35,7 +35,7 @@ visual: steps food waste → compost pit → 3 to 4 months → manure
 ## say
 en: Never throw plastic around and never burn it. Burning plastic harms our health. Sort it and give it to the waste collectors for recycling.
 ml: പ്ലാസ്റ്റിക് വലിച്ചെറിയാനോ കത്തിക്കാനോ പാടില്ല. പ്ലാസ്റ്റിക് കത്തിക്കുന്നത് നമ്മുടെ ആരോഗ്യത്തിന് ഹാനികരമാണ്. ഇവ തരംതിരിച്ച് പുനരുപയോഗത്തിനായി മാലിന്യ ശേഖർത്താക്കൾക്ക് നൽകുക.
-visual: picture 🚫🔥 ♻️
+visual: picture 🚫 🔥 ♻️
 
 ## ask
 form: choice

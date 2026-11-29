@@ -143,8 +143,28 @@ class LiveSpeaker implements Speaker {
   @override
   void prefetch(Iterable<String> texts, String lang, TutorCharacter tutor) {}
 
-  /// Opens the live session early (when a lesson opens), so the first line starts at once.
+  /// Opens the live session early (when a screen opens), so the first line starts at once.
   void warm(String lang, TutorCharacter tutor) => unawaited(_session(lang, tutor));
+
+  Object? _owner;
+
+  /// A lesson opens: it gets a fresh live session of its own, so nothing from the lesson before (its
+  /// last words, or the tutor's memory of it) can be heard in this one.
+  void claim(Object owner, String lang, TutorCharacter tutor) {
+    stop();
+    _close();
+    _owner = owner;
+    warm(lang, tutor);
+  }
+
+  /// The lesson closes: the tutor stops at once and its session ends, unless the next lesson has
+  /// already claimed the voice.
+  void release(Object owner) {
+    if (!identical(_owner, owner)) return;
+    _owner = null;
+    stop();
+    _close();
+  }
 
   @override
   void stop() {
