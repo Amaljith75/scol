@@ -6,6 +6,7 @@ import 'package:speech_to_text/speech_to_text.dart';
 import '../brain.dart';
 import '../content.dart';
 import '../live.dart';
+import '../live_speaker.dart';
 import '../report.dart';
 import '../state.dart';
 import '../strings.dart';
@@ -78,6 +79,7 @@ class _AskSheetState extends State<_AskSheet> {
   Future<void> _startLive() async {
     appSpeaker?.stop();
     if (appState.voiceOn) {
+      _liveVoice?.pause(); // the two-way talk takes over; the tutor's voice-only session closes
       final talk = LiveTalk(
         server: contentStore.bundle.brain,
         tutor: tutor,
@@ -101,11 +103,14 @@ class _AskSheetState extends State<_AskSheet> {
         return;
       }
       talk.dispose();
+      _liveVoice?.resume();
     }
     if (!mounted) return;
     setState(() => _starting = false);
     _listen();
   }
+
+  LiveSpeaker? get _liveVoice => appSpeaker is LiveSpeaker ? appSpeaker as LiveSpeaker : null;
 
   void _liveChanged() {
     if (mounted) setState(() {});
@@ -118,6 +123,7 @@ class _AskSheetState extends State<_AskSheet> {
     if (_listening) _stt.stop();
     _talk?.removeListener(_liveChanged);
     _talk?.dispose();
+    _liveVoice?.resume();
     super.dispose();
   }
 

@@ -8,6 +8,7 @@ import '../content.dart';
 import '../brain.dart';
 import '../mastery.dart';
 import '../reminders.dart';
+import '../live_speaker.dart';
 import '../report.dart';
 import '../state.dart';
 import '../voice.dart';
@@ -86,7 +87,12 @@ class _ParentScreenState extends State<ParentScreen> {
   @override
   void initState() {
     super.initState();
-    if (appState.voiceOn) _prepare(_reportLang);
+    if (appState.voiceOn) {
+      _prepare(_reportLang);
+      // Open the tutor's live voice now, so Listen starts at once.
+      final live = appSpeaker is LiveSpeaker ? appSpeaker as LiveSpeaker : null;
+      live?.warm(_reportLang, tutorById(appState.tutorId));
+    }
   }
 
   Future<List<String>> _prepare(String lang) => _prepared[lang] ??= () async {

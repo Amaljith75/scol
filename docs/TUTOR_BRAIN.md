@@ -172,10 +172,19 @@ On the home screen the tutor greets the child by name and time of day in one flo
 `nextLesson`, `tapGo` in `phrases.json`). Now and then (about one line in seven, never close together, never before a
 short word of praise) the tutor takes a quiet breath or a soft sigh before speaking (`breathPcm` in `pcm_out.dart`).
 
-**One fixed voice per character.** A tutor only ever speaks in its own Gemini voice (Mio Aoede, Leo Puck,
-Yuki Kore, Ruby Zephyr, Ollie Charon), so it never changes voice mid-lesson. If a line cannot be made (no
-internet, the server busy), the phone tries once more and otherwise shows the line as text. The Edge voices and
-Mio's ready-made Edge files are no longer used. The phone's own voice is never used.
+**One fixed voice per character, spoken live.** Every line the tutor says (lessons, greetings, praise, the
+parents' report) is spoken by one Gemini Live session in the character's own Gemini voice (`app/lib/live_speaker.dart`):
+the phone opens a voice-only session (no microphone) when a lesson or the parent screen opens, sends each line as a
+`[SCREEN]` message, and plays the voice as it arrives. Nothing is made ahead line by line, so there are no bursts of
+requests; one session per lesson stays far inside the key's limits (a phone may open 200 live sessions a day). The
+session closes after three quiet minutes. If no live session can be had (no internet, a limit), lines already kept on
+the phone still play, and anything else is shown as text; after a refused start the phone waits two minutes before
+trying again, and after a "limit" answer from the server it asks for no new voice lines for ten minutes. The Live
+button in a lesson opens a separate two-way talk with the microphone; the voice-only session closes while it runs.
+
+The server's per-line voice (`mode: speak`) now uses Gemini speech only. Its Live-voice backup was removed: asked to
+read a line, the Live model often answered it instead ("now can you point to the healthy food"), and dozens of short
+Live sessions at once used up the key's live limit, which made the lesson's Live button fail.
 
 **The weekly report** is prepared when the parent screen opens: the tutor brain's words and the voice for them
 are made in the background, so Listen starts at once.

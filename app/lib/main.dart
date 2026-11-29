@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'live_speaker.dart';
 import 'reminders.dart';
 import 'screens/home.dart';
 import 'screens/onboarding.dart';
@@ -14,7 +15,13 @@ Future<void> main() async {
   await contentStore.load();
   await initReminders();
   final voice = VoiceSpeaker();
-  appSpeaker = voice;
+  // Every line is spoken live by the character's Gemini Live voice; lines already kept on the phone
+  // are played by [voice] when no live session can be had.
+  appSpeaker = LiveSpeaker(
+    fallback: voice,
+    server: () => contentStore.bundle.brain,
+    childName: () => appState.childName,
+  );
   voiceServer = () => contentStore.bundle.brain; // the characters' Gemini voices come from the Scol server
   voiceTone = () => appState.tone;
   voice.init(); // finds which voice files are ready
