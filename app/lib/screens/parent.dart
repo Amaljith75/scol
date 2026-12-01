@@ -15,7 +15,7 @@ import '../voice.dart';
 import '../widgets/ui.dart';
 
 /// A small sum keeps young children out of the parent area.
-Future<void> openParentZone(BuildContext context) async {
+Future<void> openParentZone(BuildContext context, {Widget? page}) async {
   final r = Random();
   final a = 3 + r.nextInt(7), b = 3 + r.nextInt(7);
   final controller = TextEditingController();
@@ -36,7 +36,7 @@ Future<void> openParentZone(BuildContext context) async {
     ),
   );
   if (ok == true && context.mounted) {
-    Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ParentScreen()));
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => page ?? const ParentScreen()));
   }
 }
 

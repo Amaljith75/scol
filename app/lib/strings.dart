@@ -39,6 +39,7 @@ const Map<String, List<String>> _s = {
   'story': ['A little story', 'ഒരു കൊച്ചു കഥ'],
   'picture': ['Look at it this way', 'ഇങ്ങനെ നോക്കൂ'],
   'home': ['Home', 'ഹോം'],
+  'account': ['Account', 'അക്കൗണ്ട്'],
   'dragSticks': ['Drag a stick onto a shape', 'ഒരു ഈർക്കിൽ രൂപത്തിലേക്ക് വലിച്ചിടൂ'],
   'moveBeads': ['Tap or drag on a rod to move beads', 'മണികൾ നീക്കാൻ കമ്പിയിൽ തൊടുകയോ വലിക്കുകയോ ചെയ്യൂ'],
   'askTitle': ['Ask a question', 'ഒരു ചോദ്യം ചോദിക്കൂ'],

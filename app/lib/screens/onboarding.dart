@@ -77,7 +77,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     askReminderPermission().then((_) => planReminders(appState, contentStore.bundle));
   }
 
-  Widget _option(String label, bool selected, VoidCallback onTap, {String? leading, String? sub}) => Padding(
+  Widget _option(String label, bool selected, VoidCallback? onTap, {String? leading, String? sub}) => Padding(
         padding: const EdgeInsets.only(bottom: 12),
         child: Chunky(
           color: selected ? indigo : Colors.white,
@@ -137,8 +137,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       case 3:
         return [
           for (final c in (contentStore.bundle.board(boardId)?.classes ?? const <SchoolClass>[]))
-            _option('Class ${c.number}', classNumber == c.number, () => setState(() => classNumber = c.number),
-                leading: '🎒'),
+            _option('Class ${c.number}', classNumber == c.number,
+                c.comingSoon ? null : () => setState(() => classNumber = c.number),
+                leading: c.comingSoon ? '🔒' : '🎒',
+                sub: c.comingSoon
+                    ? 'Coming soon'
+                    : (c.lessonCount == 0 ? 'Lessons on the way' : '${c.lessonCount} lessons ready')),
         ];
       case 4:
         return [

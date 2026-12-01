@@ -1,6 +1,6 @@
 # Scol
 
-**A personal tutor for every students in Classes 1 to 10.**
+**A personal tutor for every student in Classes 3 to 10.**
 
 <img src="app/branding/logo.png" width="96" alt="Scol">
 
@@ -119,7 +119,9 @@ so use Wi-Fi or mobile data for that. After that the level works offline.
 
 | Today | Coming next |
 | --- | --- |
-| Class 3 Maths: 24 levels in 6 units | Other subjects and Classes 1, 2 and 4; CBSE |
+| Class 3 Maths: 24 levels in 6 units | Lessons for the other subjects and Classes 4 to 7 (Kerala and CBSE) |
+| Classes 3 to 10 with each class's own subjects (Classes 8 to 10 marked coming soon) | Classes 8 to 10 |
+| Plans and Login pages to look at, behind the parents' check | Real subscriptions and login, once Scol has its own hosting |
 | Class 3 EVS: 17 levels in 4 units (Malayalam added by AI, being checked by a teacher) | EVS Malayalam checked by a teacher |
 | Ask the tutor questions by voice or typing | Touch activities for EVS: sorting waste, matching animals to food |
 | All five tutors speak in natural voices, English and Malayalam | Weekly report sent automatically |
