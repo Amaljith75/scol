@@ -76,10 +76,22 @@ jobs:
           flutter build apk --release
           cp build/app/outputs/flutter-apk/app-release.apk ../scol.apk
 
+      # The same app for a browser, for the Scol Console's phone preview of lessons before they are published.
+      # The graphics engine is packed in (--no-web-resources-cdn), so the preview works offline too.
+      - name: Build the web app for the console's phone preview
+        working-directory: app
+        run: |
+          flutter create --platforms=web --project-name scol .
+          rm -f test/widget_test.dart
+          flutter build web --release --base-href /phone/ --no-web-resources-cdn
+          (cd build/web && zip -qr ../../../scol-web.zip .)
+
       - uses: actions/upload-artifact@v4
         with:
           name: scol-apk
-          path: scol.apk
+          path: |
+            scol.apk
+            scol-web.zip
 
       - name: Publish under Releases
         if: github.event_name != 'pull_request'
@@ -87,8 +99,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete latest --yes --cleanup-tag || true
-          gh release create latest scol.apk --title "Scol - latest test build" \
-            --notes "Latest test build of the Scol Android app. Download scol.apk on an Android phone and open it to install."
+          gh release create latest scol.apk scol-web.zip --title "Scol - latest test build" \
+            --notes "Latest test build of the Scol Android app. Download scol.apk on an Android phone and open it to install. (scol-web.zip is the same app for the Scol Console's phone preview.)"
           # A numbered release for each new version in app/pubspec.yaml (e.g. 1.0.0+2 -> "Scol V1 build 2").
           VERSION=$(grep '^version:' app/pubspec.yaml | sed 's/version: *//')
           NAME=${VERSION%%+*}; BUILD=${VERSION##*+}; TAG="v${NAME}-build${BUILD}"

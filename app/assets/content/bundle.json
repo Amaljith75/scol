@@ -3,110 +3,6 @@
   {
    "classes": [
     {
-     "id": "class-1",
-     "number": 1,
-     "subjects": [
-      {
-       "chapters": [],
-       "color": "#FF8A3D",
-       "icon": "🔢",
-       "id": "kerala-scert/class-1/maths",
-       "key": "maths",
-       "name": {
-        "en": "Maths",
-        "ml": "ഗണിതം"
-       },
-       "order": 1,
-       "palette": [
-        "#FF8A3D",
-        "#F2A413",
-        "#E5488B",
-        "#FF6B5E",
-        "#E9792E",
-        "#D6409F"
-       ]
-      },
-      {
-       "chapters": [],
-       "color": "#5B6CFF",
-       "icon": "🔤",
-       "id": "kerala-scert/class-1/english",
-       "key": "english",
-       "name": {
-        "en": "English",
-        "ml": "ഇംഗ്ലീഷ്"
-       },
-       "order": 2,
-       "palette": []
-      },
-      {
-       "chapters": [],
-       "color": "#E5488B",
-       "icon": "📖",
-       "id": "kerala-scert/class-1/malayalam",
-       "key": "malayalam",
-       "name": {
-        "en": "Malayalam",
-        "ml": "മലയാളം"
-       },
-       "order": 3,
-       "palette": []
-      }
-     ]
-    },
-    {
-     "id": "class-2",
-     "number": 2,
-     "subjects": [
-      {
-       "chapters": [],
-       "color": "#FF8A3D",
-       "icon": "🔢",
-       "id": "kerala-scert/class-2/maths",
-       "key": "maths",
-       "name": {
-        "en": "Maths",
-        "ml": "ഗണിതം"
-       },
-       "order": 1,
-       "palette": [
-        "#FF8A3D",
-        "#F2A413",
-        "#E5488B",
-        "#FF6B5E",
-        "#E9792E",
-        "#D6409F"
-       ]
-      },
-      {
-       "chapters": [],
-       "color": "#5B6CFF",
-       "icon": "🔤",
-       "id": "kerala-scert/class-2/english",
-       "key": "english",
-       "name": {
-        "en": "English",
-        "ml": "ഇംഗ്ലീഷ്"
-       },
-       "order": 2,
-       "palette": []
-      },
-      {
-       "chapters": [],
-       "color": "#E5488B",
-       "icon": "📖",
-       "id": "kerala-scert/class-2/malayalam",
-       "key": "malayalam",
-       "name": {
-        "en": "Malayalam",
-        "ml": "മലയാളം"
-       },
-       "order": 3,
-       "palette": []
-      }
-     ]
-    },
-    {
      "id": "class-3",
      "number": 3,
      "subjects": [
@@ -5690,7 +5586,14 @@
         "ml": "ഇംഗ്ലീഷ്"
        },
        "order": 2,
-       "palette": []
+       "palette": [
+        "#5B6CFF",
+        "#8490FF",
+        "#4D5BD8",
+        "#A4AEFF",
+        "#3F4BB2",
+        "#7382FF"
+       ]
       },
       {
        "chapters": [],
@@ -5703,7 +5606,14 @@
         "ml": "മലയാളം"
        },
        "order": 3,
-       "palette": []
+       "palette": [
+        "#E5488B",
+        "#EB75A8",
+        "#C23D76",
+        "#F09ABF",
+        "#A03261",
+        "#E8639C"
+       ]
       },
       {
        "chapters": [
@@ -14073,6 +13983,26 @@
         "#1F8F6A",
         "#2C7FB8"
        ]
+      },
+      {
+       "chapters": [],
+       "color": "#7C5CFF",
+       "icon": "💻",
+       "id": "kerala-scert/class-3/ict",
+       "key": "ict",
+       "name": {
+        "en": "ICT",
+        "ml": "ഐ.സി.ടി"
+       },
+       "order": 5,
+       "palette": [
+        "#7C5CFF",
+        "#9C84FF",
+        "#694ED8",
+        "#B6A5FF",
+        "#5640B2",
+        "#8F74FF"
+       ]
       }
      ]
     },
@@ -14093,11 +14023,11 @@
        "order": 1,
        "palette": [
         "#FF8A3D",
-        "#F2A413",
-        "#E5488B",
-        "#FF6B5E",
-        "#E9792E",
-        "#D6409F"
+        "#FFA76D",
+        "#D87533",
+        "#FFBE94",
+        "#B2602A",
+        "#FF9B5A"
        ]
       },
       {
@@ -14111,7 +14041,14 @@
         "ml": "ഇംഗ്ലീഷ്"
        },
        "order": 2,
-       "palette": []
+       "palette": [
+        "#5B6CFF",
+        "#8490FF",
+        "#4D5BD8",
+        "#A4AEFF",
+        "#3F4BB2",
+        "#7382FF"
+       ]
       },
       {
        "chapters": [],
@@ -14124,7 +14061,14 @@
         "ml": "മലയാളം"
        },
        "order": 3,
-       "palette": []
+       "palette": [
+        "#E5488B",
+        "#EB75A8",
+        "#C23D76",
+        "#F09ABF",
+        "#A03261",
+        "#E8639C"
+       ]
       },
       {
        "chapters": [],
@@ -14139,11 +14083,907 @@
        "order": 4,
        "palette": [
         "#2BB673",
+        "#60C896",
+        "#249A61",
+        "#8AD6B2",
+        "#1E7F50",
+        "#4AC088"
+       ]
+      },
+      {
+       "chapters": [],
+       "color": "#7C5CFF",
+       "icon": "💻",
+       "id": "kerala-scert/class-4/ict",
+       "key": "ict",
+       "name": {
+        "en": "ICT",
+        "ml": "ഐ.സി.ടി"
+       },
+       "order": 5,
+       "palette": [
+        "#7C5CFF",
+        "#9C84FF",
+        "#694ED8",
+        "#B6A5FF",
+        "#5640B2",
+        "#8F74FF"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "class-5",
+     "number": 5,
+     "subjects": [
+      {
+       "chapters": [],
+       "color": "#FF8A3D",
+       "icon": "🔢",
+       "id": "kerala-scert/class-5/maths",
+       "key": "maths",
+       "name": {
+        "en": "Maths",
+        "ml": "ഗണിതം"
+       },
+       "order": 1,
+       "palette": [
+        "#FF8A3D",
+        "#FFA76D",
+        "#D87533",
+        "#FFBE94",
+        "#B2602A",
+        "#FF9B5A"
+       ]
+      },
+      {
+       "chapters": [],
+       "color": "#5B6CFF",
+       "icon": "🔤",
+       "id": "kerala-scert/class-5/english",
+       "key": "english",
+       "name": {
+        "en": "English",
+        "ml": "ഇംഗ്ലീഷ്"
+       },
+       "order": 2,
+       "palette": [
+        "#5B6CFF",
+        "#8490FF",
+        "#4D5BD8",
+        "#A4AEFF",
+        "#3F4BB2",
+        "#7382FF"
+       ]
+      },
+      {
+       "chapters": [],
+       "color": "#E5488B",
+       "icon": "📖",
+       "id": "kerala-scert/class-5/malayalam",
+       "key": "malayalam",
+       "name": {
+        "en": "Malayalam",
+        "ml": "മലയാളം"
+       },
+       "order": 3,
+       "palette": [
+        "#E5488B",
+        "#EB75A8",
+        "#C23D76",
+        "#F09ABF",
+        "#A03261",
+        "#E8639C"
+       ]
+      },
+      {
+       "chapters": [],
+       "color": "#19A7A0",
+       "icon": "🔬",
+       "id": "kerala-scert/class-5/basic-science",
+       "key": "basic-science",
+       "name": {
+        "en": "Basic Science",
+        "ml": "അടിസ്ഥാന ശാസ്ത്രം"
+       },
+       "order": 4,
+       "palette": [
         "#19A7A0",
+        "#52BDB7",
+        "#158D88",
+        "#80CECA",
+        "#117470",
+        "#3BB4AE"
+       ]
+      },
+      {
+       "chapters": [],
+       "color": "#E9792E",
+       "icon": "🌏",
+       "id": "kerala-scert/class-5/social-science",
+       "key": "social-science",
+       "name": {
+        "en": "Social Science",
+        "ml": "സാമൂഹ്യശാസ്ത്രം"
+       },
+       "order": 5,
+       "palette": [
+        "#E9792E",
+        "#EE9A62",
+        "#C66627",
+        "#F2B58C",
+        "#A35420",
+        "#EC8D4D"
+       ]
+      },
+      {
+       "chapters": [],
+       "color": "#7C5CFF",
+       "icon": "💻",
+       "id": "kerala-scert/class-5/ict",
+       "key": "ict",
+       "name": {
+        "en": "ICT",
+        "ml": "ഐ.സി.ടി"
+       },
+       "order": 6,
+       "palette": [
+        "#7C5CFF",
+        "#9C84FF",
+        "#694ED8",
+        "#B6A5FF",
+        "#5640B2",
+        "#8F74FF"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "class-6",
+     "number": 6,
+     "subjects": [
+      {
+       "chapters": [],
+       "color": "#FF8A3D",
+       "icon": "🔢",
+       "id": "kerala-scert/class-6/maths",
+       "key": "maths",
+       "name": {
+        "en": "Maths",
+        "ml": "ഗണിതം"
+       },
+       "order": 1,
+       "palette": [
+        "#FF8A3D",
+        "#FFA76D",
+        "#D87533",
+        "#FFBE94",
+        "#B2602A",
+        "#FF9B5A"
+       ]
+      },
+      {
+       "chapters": [],
+       "color": "#5B6CFF",
+       "icon": "🔤",
+       "id": "kerala-scert/class-6/english",
+       "key": "english",
+       "name": {
+        "en": "English",
+        "ml": "ഇംഗ്ലീഷ്"
+       },
+       "order": 2,
+       "palette": [
+        "#5B6CFF",
+        "#8490FF",
+        "#4D5BD8",
+        "#A4AEFF",
+        "#3F4BB2",
+        "#7382FF"
+       ]
+      },
+      {
+       "chapters": [],
+       "color": "#E5488B",
+       "icon": "📖",
+       "id": "kerala-scert/class-6/malayalam",
+       "key": "malayalam",
+       "name": {
+        "en": "Malayalam",
+        "ml": "മലയാളം"
+       },
+       "order": 3,
+       "palette": [
+        "#E5488B",
+        "#EB75A8",
+        "#C23D76",
+        "#F09ABF",
+        "#A03261",
+        "#E8639C"
+       ]
+      },
+      {
+       "chapters": [],
+       "color": "#19A7A0",
+       "icon": "🔬",
+       "id": "kerala-scert/class-6/basic-science",
+       "key": "basic-science",
+       "name": {
+        "en": "Basic Science",
+        "ml": "അടിസ്ഥാന ശാസ്ത്രം"
+       },
+       "order": 4,
+       "palette": [
+        "#19A7A0",
+        "#52BDB7",
+        "#158D88",
+        "#80CECA",
+        "#117470",
+        "#3BB4AE"
+       ]
+      },
+      {
+       "chapters": [],
+       "color": "#E9792E",
+       "icon": "🌏",
+       "id": "kerala-scert/class-6/social-science",
+       "key": "social-science",
+       "name": {
+        "en": "Social Science",
+        "ml": "സാമൂഹ്യശാസ്ത്രം"
+       },
+       "order": 5,
+       "palette": [
+        "#E9792E",
+        "#EE9A62",
+        "#C66627",
+        "#F2B58C",
+        "#A35420",
+        "#EC8D4D"
+       ]
+      },
+      {
+       "chapters": [],
+       "color": "#7C5CFF",
+       "icon": "💻",
+       "id": "kerala-scert/class-6/ict",
+       "key": "ict",
+       "name": {
+        "en": "ICT",
+        "ml": "ഐ.സി.ടി"
+       },
+       "order": 6,
+       "palette": [
+        "#7C5CFF",
+        "#9C84FF",
+        "#694ED8",
+        "#B6A5FF",
+        "#5640B2",
+        "#8F74FF"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "class-7",
+     "number": 7,
+     "subjects": [
+      {
+       "chapters": [],
+       "color": "#FF8A3D",
+       "icon": "🔢",
+       "id": "kerala-scert/class-7/maths",
+       "key": "maths",
+       "name": {
+        "en": "Maths",
+        "ml": "ഗണിതം"
+       },
+       "order": 1,
+       "palette": [
+        "#FF8A3D",
+        "#FFA76D",
+        "#D87533",
+        "#FFBE94",
+        "#B2602A",
+        "#FF9B5A"
+       ]
+      },
+      {
+       "chapters": [],
+       "color": "#5B6CFF",
+       "icon": "🔤",
+       "id": "kerala-scert/class-7/english",
+       "key": "english",
+       "name": {
+        "en": "English",
+        "ml": "ഇംഗ്ലീഷ്"
+       },
+       "order": 2,
+       "palette": [
+        "#5B6CFF",
+        "#8490FF",
+        "#4D5BD8",
+        "#A4AEFF",
+        "#3F4BB2",
+        "#7382FF"
+       ]
+      },
+      {
+       "chapters": [],
+       "color": "#E5488B",
+       "icon": "📖",
+       "id": "kerala-scert/class-7/malayalam",
+       "key": "malayalam",
+       "name": {
+        "en": "Malayalam",
+        "ml": "മലയാളം"
+       },
+       "order": 3,
+       "palette": [
+        "#E5488B",
+        "#EB75A8",
+        "#C23D76",
+        "#F09ABF",
+        "#A03261",
+        "#E8639C"
+       ]
+      },
+      {
+       "chapters": [],
+       "color": "#19A7A0",
+       "icon": "🔬",
+       "id": "kerala-scert/class-7/basic-science",
+       "key": "basic-science",
+       "name": {
+        "en": "Basic Science",
+        "ml": "അടിസ്ഥാന ശാസ്ത്രം"
+       },
+       "order": 4,
+       "palette": [
+        "#19A7A0",
+        "#52BDB7",
+        "#158D88",
+        "#80CECA",
+        "#117470",
+        "#3BB4AE"
+       ]
+      },
+      {
+       "chapters": [],
+       "color": "#E9792E",
+       "icon": "🌏",
+       "id": "kerala-scert/class-7/social-science",
+       "key": "social-science",
+       "name": {
+        "en": "Social Science",
+        "ml": "സാമൂഹ്യശാസ്ത്രം"
+       },
+       "order": 5,
+       "palette": [
+        "#E9792E",
+        "#EE9A62",
+        "#C66627",
+        "#F2B58C",
+        "#A35420",
+        "#EC8D4D"
+       ]
+      },
+      {
+       "chapters": [],
+       "color": "#7C5CFF",
+       "icon": "💻",
+       "id": "kerala-scert/class-7/ict",
+       "key": "ict",
+       "name": {
+        "en": "ICT",
+        "ml": "ഐ.സി.ടി"
+       },
+       "order": 6,
+       "palette": [
+        "#7C5CFF",
+        "#9C84FF",
+        "#694ED8",
+        "#B6A5FF",
+        "#5640B2",
+        "#8F74FF"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "class-8",
+     "number": 8,
+     "subjects": [
+      {
+       "chapters": [],
+       "color": "#FF8A3D",
+       "icon": "🔢",
+       "id": "kerala-scert/class-8/maths",
+       "key": "maths",
+       "name": {
+        "en": "Maths",
+        "ml": "ഗണിതം"
+       },
+       "order": 1,
+       "palette": [
+        "#FF8A3D",
+        "#FFA76D",
+        "#D87533",
+        "#FFBE94",
+        "#B2602A",
+        "#FF9B5A"
+       ]
+      },
+      {
+       "chapters": [],
+       "color": "#5B6CFF",
+       "icon": "🔤",
+       "id": "kerala-scert/class-8/english",
+       "key": "english",
+       "name": {
+        "en": "English",
+        "ml": "ഇംഗ്ലീഷ്"
+       },
+       "order": 2,
+       "palette": [
+        "#5B6CFF",
+        "#8490FF",
+        "#4D5BD8",
+        "#A4AEFF",
+        "#3F4BB2",
+        "#7382FF"
+       ]
+      },
+      {
+       "chapters": [],
+       "color": "#E5488B",
+       "icon": "📖",
+       "id": "kerala-scert/class-8/malayalam",
+       "key": "malayalam",
+       "name": {
+        "en": "Malayalam",
+        "ml": "മലയാളം"
+       },
+       "order": 3,
+       "palette": [
+        "#E5488B",
+        "#EB75A8",
+        "#C23D76",
+        "#F09ABF",
+        "#A03261",
+        "#E8639C"
+       ]
+      },
+      {
+       "chapters": [],
+       "color": "#3E9BE0",
+       "icon": "⚛️",
+       "id": "kerala-scert/class-8/physics",
+       "key": "physics",
+       "name": {
+        "en": "Physics",
+        "ml": "ഭൗതികശാസ്ത്രം"
+       },
+       "order": 4,
+       "palette": [
         "#3E9BE0",
+        "#6EB4E7",
+        "#3483BE",
+        "#94C8ED",
+        "#2B6C9C",
+        "#5AAAE4"
+       ]
+      },
+      {
+       "chapters": [],
+       "color": "#D6409F",
+       "icon": "⚗️",
+       "id": "kerala-scert/class-8/chemistry",
+       "key": "chemistry",
+       "name": {
+        "en": "Chemistry",
+        "ml": "രസതന്ത്രം"
+       },
+       "order": 5,
+       "palette": [
+        "#D6409F",
+        "#E06FB7",
+        "#B53687",
+        "#E895CA",
+        "#952C6F",
+        "#DC5CAD"
+       ]
+      },
+      {
+       "chapters": [],
+       "color": "#6BBF3B",
+       "icon": "🧬",
+       "id": "kerala-scert/class-8/biology",
+       "key": "biology",
+       "name": {
+        "en": "Biology",
+        "ml": "ജീവശാസ്ത്രം"
+       },
+       "order": 6,
+       "palette": [
         "#6BBF3B",
-        "#1F8F6A",
-        "#2C7FB8"
+        "#90CF6C",
+        "#5AA232",
+        "#ADDB93",
+        "#4A8529",
+        "#81C858"
+       ]
+      },
+      {
+       "chapters": [],
+       "color": "#E9792E",
+       "icon": "🌏",
+       "id": "kerala-scert/class-8/social-science",
+       "key": "social-science",
+       "name": {
+        "en": "Social Science",
+        "ml": "സാമൂഹ്യശാസ്ത്രം"
+       },
+       "order": 7,
+       "palette": [
+        "#E9792E",
+        "#EE9A62",
+        "#C66627",
+        "#F2B58C",
+        "#A35420",
+        "#EC8D4D"
+       ]
+      },
+      {
+       "chapters": [],
+       "color": "#7C5CFF",
+       "icon": "💻",
+       "id": "kerala-scert/class-8/ict",
+       "key": "ict",
+       "name": {
+        "en": "ICT",
+        "ml": "ഐ.സി.ടി"
+       },
+       "order": 8,
+       "palette": [
+        "#7C5CFF",
+        "#9C84FF",
+        "#694ED8",
+        "#B6A5FF",
+        "#5640B2",
+        "#8F74FF"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "class-9",
+     "number": 9,
+     "subjects": [
+      {
+       "chapters": [],
+       "color": "#FF8A3D",
+       "icon": "🔢",
+       "id": "kerala-scert/class-9/maths",
+       "key": "maths",
+       "name": {
+        "en": "Maths",
+        "ml": "ഗണിതം"
+       },
+       "order": 1,
+       "palette": [
+        "#FF8A3D",
+        "#FFA76D",
+        "#D87533",
+        "#FFBE94",
+        "#B2602A",
+        "#FF9B5A"
+       ]
+      },
+      {
+       "chapters": [],
+       "color": "#5B6CFF",
+       "icon": "🔤",
+       "id": "kerala-scert/class-9/english",
+       "key": "english",
+       "name": {
+        "en": "English",
+        "ml": "ഇംഗ്ലീഷ്"
+       },
+       "order": 2,
+       "palette": [
+        "#5B6CFF",
+        "#8490FF",
+        "#4D5BD8",
+        "#A4AEFF",
+        "#3F4BB2",
+        "#7382FF"
+       ]
+      },
+      {
+       "chapters": [],
+       "color": "#E5488B",
+       "icon": "📖",
+       "id": "kerala-scert/class-9/malayalam",
+       "key": "malayalam",
+       "name": {
+        "en": "Malayalam",
+        "ml": "മലയാളം"
+       },
+       "order": 3,
+       "palette": [
+        "#E5488B",
+        "#EB75A8",
+        "#C23D76",
+        "#F09ABF",
+        "#A03261",
+        "#E8639C"
+       ]
+      },
+      {
+       "chapters": [],
+       "color": "#3E9BE0",
+       "icon": "⚛️",
+       "id": "kerala-scert/class-9/physics",
+       "key": "physics",
+       "name": {
+        "en": "Physics",
+        "ml": "ഭൗതികശാസ്ത്രം"
+       },
+       "order": 4,
+       "palette": [
+        "#3E9BE0",
+        "#6EB4E7",
+        "#3483BE",
+        "#94C8ED",
+        "#2B6C9C",
+        "#5AAAE4"
+       ]
+      },
+      {
+       "chapters": [],
+       "color": "#D6409F",
+       "icon": "⚗️",
+       "id": "kerala-scert/class-9/chemistry",
+       "key": "chemistry",
+       "name": {
+        "en": "Chemistry",
+        "ml": "രസതന്ത്രം"
+       },
+       "order": 5,
+       "palette": [
+        "#D6409F",
+        "#E06FB7",
+        "#B53687",
+        "#E895CA",
+        "#952C6F",
+        "#DC5CAD"
+       ]
+      },
+      {
+       "chapters": [],
+       "color": "#6BBF3B",
+       "icon": "🧬",
+       "id": "kerala-scert/class-9/biology",
+       "key": "biology",
+       "name": {
+        "en": "Biology",
+        "ml": "ജീവശാസ്ത്രം"
+       },
+       "order": 6,
+       "palette": [
+        "#6BBF3B",
+        "#90CF6C",
+        "#5AA232",
+        "#ADDB93",
+        "#4A8529",
+        "#81C858"
+       ]
+      },
+      {
+       "chapters": [],
+       "color": "#E9792E",
+       "icon": "🌏",
+       "id": "kerala-scert/class-9/social-science",
+       "key": "social-science",
+       "name": {
+        "en": "Social Science",
+        "ml": "സാമൂഹ്യശാസ്ത്രം"
+       },
+       "order": 7,
+       "palette": [
+        "#E9792E",
+        "#EE9A62",
+        "#C66627",
+        "#F2B58C",
+        "#A35420",
+        "#EC8D4D"
+       ]
+      },
+      {
+       "chapters": [],
+       "color": "#7C5CFF",
+       "icon": "💻",
+       "id": "kerala-scert/class-9/ict",
+       "key": "ict",
+       "name": {
+        "en": "ICT",
+        "ml": "ഐ.സി.ടി"
+       },
+       "order": 8,
+       "palette": [
+        "#7C5CFF",
+        "#9C84FF",
+        "#694ED8",
+        "#B6A5FF",
+        "#5640B2",
+        "#8F74FF"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "class-10",
+     "number": 10,
+     "subjects": [
+      {
+       "chapters": [],
+       "color": "#FF8A3D",
+       "icon": "🔢",
+       "id": "kerala-scert/class-10/maths",
+       "key": "maths",
+       "name": {
+        "en": "Maths",
+        "ml": "ഗണിതം"
+       },
+       "order": 1,
+       "palette": [
+        "#FF8A3D",
+        "#FFA76D",
+        "#D87533",
+        "#FFBE94",
+        "#B2602A",
+        "#FF9B5A"
+       ]
+      },
+      {
+       "chapters": [],
+       "color": "#5B6CFF",
+       "icon": "🔤",
+       "id": "kerala-scert/class-10/english",
+       "key": "english",
+       "name": {
+        "en": "English",
+        "ml": "ഇംഗ്ലീഷ്"
+       },
+       "order": 2,
+       "palette": [
+        "#5B6CFF",
+        "#8490FF",
+        "#4D5BD8",
+        "#A4AEFF",
+        "#3F4BB2",
+        "#7382FF"
+       ]
+      },
+      {
+       "chapters": [],
+       "color": "#E5488B",
+       "icon": "📖",
+       "id": "kerala-scert/class-10/malayalam",
+       "key": "malayalam",
+       "name": {
+        "en": "Malayalam",
+        "ml": "മലയാളം"
+       },
+       "order": 3,
+       "palette": [
+        "#E5488B",
+        "#EB75A8",
+        "#C23D76",
+        "#F09ABF",
+        "#A03261",
+        "#E8639C"
+       ]
+      },
+      {
+       "chapters": [],
+       "color": "#3E9BE0",
+       "icon": "⚛️",
+       "id": "kerala-scert/class-10/physics",
+       "key": "physics",
+       "name": {
+        "en": "Physics",
+        "ml": "ഭൗതികശാസ്ത്രം"
+       },
+       "order": 4,
+       "palette": [
+        "#3E9BE0",
+        "#6EB4E7",
+        "#3483BE",
+        "#94C8ED",
+        "#2B6C9C",
+        "#5AAAE4"
+       ]
+      },
+      {
+       "chapters": [],
+       "color": "#D6409F",
+       "icon": "⚗️",
+       "id": "kerala-scert/class-10/chemistry",
+       "key": "chemistry",
+       "name": {
+        "en": "Chemistry",
+        "ml": "രസതന്ത്രം"
+       },
+       "order": 5,
+       "palette": [
+        "#D6409F",
+        "#E06FB7",
+        "#B53687",
+        "#E895CA",
+        "#952C6F",
+        "#DC5CAD"
+       ]
+      },
+      {
+       "chapters": [],
+       "color": "#6BBF3B",
+       "icon": "🧬",
+       "id": "kerala-scert/class-10/biology",
+       "key": "biology",
+       "name": {
+        "en": "Biology",
+        "ml": "ജീവശാസ്ത്രം"
+       },
+       "order": 6,
+       "palette": [
+        "#6BBF3B",
+        "#90CF6C",
+        "#5AA232",
+        "#ADDB93",
+        "#4A8529",
+        "#81C858"
+       ]
+      },
+      {
+       "chapters": [],
+       "color": "#E9792E",
+       "icon": "🌏",
+       "id": "kerala-scert/class-10/social-science",
+       "key": "social-science",
+       "name": {
+        "en": "Social Science",
+        "ml": "സാമൂഹ്യശാസ്ത്രം"
+       },
+       "order": 7,
+       "palette": [
+        "#E9792E",
+        "#EE9A62",
+        "#C66627",
+        "#F2B58C",
+        "#A35420",
+        "#EC8D4D"
+       ]
+      },
+      {
+       "chapters": [],
+       "color": "#7C5CFF",
+       "icon": "💻",
+       "id": "kerala-scert/class-10/ict",
+       "key": "ict",
+       "name": {
+        "en": "ICT",
+        "ml": "ഐ.സി.ടി"
+       },
+       "order": 8,
+       "palette": [
+        "#7C5CFF",
+        "#9C84FF",
+        "#694ED8",
+        "#B6A5FF",
+        "#5640B2",
+        "#8F74FF"
        ]
       }
      ]
@@ -14158,84 +14998,6 @@
   },
   {
    "classes": [
-    {
-     "id": "class-1",
-     "number": 1,
-     "subjects": [
-      {
-       "chapters": [],
-       "color": "#FF8A3D",
-       "icon": "🔢",
-       "id": "cbse/class-1/maths",
-       "key": "maths",
-       "name": {
-        "en": "Maths",
-        "ml": "ഗണിതം"
-       },
-       "order": 1,
-       "palette": [
-        "#FF8A3D",
-        "#F2A413",
-        "#E5488B",
-        "#FF6B5E",
-        "#E9792E",
-        "#D6409F"
-       ]
-      },
-      {
-       "chapters": [],
-       "color": "#5B6CFF",
-       "icon": "🔤",
-       "id": "cbse/class-1/english",
-       "key": "english",
-       "name": {
-        "en": "English",
-        "ml": "ഇംഗ്ലീഷ്"
-       },
-       "order": 2,
-       "palette": []
-      }
-     ]
-    },
-    {
-     "id": "class-2",
-     "number": 2,
-     "subjects": [
-      {
-       "chapters": [],
-       "color": "#FF8A3D",
-       "icon": "🔢",
-       "id": "cbse/class-2/maths",
-       "key": "maths",
-       "name": {
-        "en": "Maths",
-        "ml": "ഗണിതം"
-       },
-       "order": 1,
-       "palette": [
-        "#FF8A3D",
-        "#F2A413",
-        "#E5488B",
-        "#FF6B5E",
-        "#E9792E",
-        "#D6409F"
-       ]
-      },
-      {
-       "chapters": [],
-       "color": "#5B6CFF",
-       "icon": "🔤",
-       "id": "cbse/class-2/english",
-       "key": "english",
-       "name": {
-        "en": "English",
-        "ml": "ഇംഗ്ലീഷ്"
-       },
-       "order": 2,
-       "palette": []
-      }
-     ]
-    },
     {
      "id": "class-3",
      "number": 3,
@@ -14253,11 +15015,11 @@
        "order": 1,
        "palette": [
         "#FF8A3D",
-        "#F2A413",
-        "#E5488B",
-        "#FF6B5E",
-        "#E9792E",
-        "#D6409F"
+        "#FFA76D",
+        "#D87533",
+        "#FFBE94",
+        "#B2602A",
+        "#FF9B5A"
        ]
       },
       {
@@ -14271,7 +15033,34 @@
         "ml": "ഇംഗ്ലീഷ്"
        },
        "order": 2,
-       "palette": []
+       "palette": [
+        "#5B6CFF",
+        "#8490FF",
+        "#4D5BD8",
+        "#A4AEFF",
+        "#3F4BB2",
+        "#7382FF"
+       ]
+      },
+      {
+       "chapters": [],
+       "color": "#E5488B",
+       "icon": "📖",
+       "id": "cbse/class-3/malayalam",
+       "key": "malayalam",
+       "name": {
+        "en": "Malayalam",
+        "ml": "മലയാളം"
+       },
+       "order": 3,
+       "palette": [
+        "#E5488B",
+        "#EB75A8",
+        "#C23D76",
+        "#F09ABF",
+        "#A03261",
+        "#E8639C"
+       ]
       },
       {
        "chapters": [],
@@ -14286,11 +15075,31 @@
        "order": 4,
        "palette": [
         "#2BB673",
-        "#19A7A0",
-        "#3E9BE0",
-        "#6BBF3B",
-        "#1F8F6A",
-        "#2C7FB8"
+        "#60C896",
+        "#249A61",
+        "#8AD6B2",
+        "#1E7F50",
+        "#4AC088"
+       ]
+      },
+      {
+       "chapters": [],
+       "color": "#7C5CFF",
+       "icon": "💻",
+       "id": "cbse/class-3/computer",
+       "key": "computer",
+       "name": {
+        "en": "Computer Science / IT",
+        "ml": "കമ്പ്യൂട്ടർ സയൻസ് / ഐ.ടി"
+       },
+       "order": 5,
+       "palette": [
+        "#7C5CFF",
+        "#9C84FF",
+        "#694ED8",
+        "#B6A5FF",
+        "#5640B2",
+        "#8F74FF"
        ]
       }
      ]
@@ -14312,11 +15121,11 @@
        "order": 1,
        "palette": [
         "#FF8A3D",
-        "#F2A413",
-        "#E5488B",
-        "#FF6B5E",
-        "#E9792E",
-        "#D6409F"
+        "#FFA76D",
+        "#D87533",
+        "#FFBE94",
+        "#B2602A",
+        "#FF9B5A"
        ]
       },
       {
@@ -14330,7 +15139,34 @@
         "ml": "ഇംഗ്ലീഷ്"
        },
        "order": 2,
-       "palette": []
+       "palette": [
+        "#5B6CFF",
+        "#8490FF",
+        "#4D5BD8",
+        "#A4AEFF",
+        "#3F4BB2",
+        "#7382FF"
+       ]
+      },
+      {
+       "chapters": [],
+       "color": "#E5488B",
+       "icon": "📖",
+       "id": "cbse/class-4/malayalam",
+       "key": "malayalam",
+       "name": {
+        "en": "Malayalam",
+        "ml": "മലയാളം"
+       },
+       "order": 3,
+       "palette": [
+        "#E5488B",
+        "#EB75A8",
+        "#C23D76",
+        "#F09ABF",
+        "#A03261",
+        "#E8639C"
+       ]
       },
       {
        "chapters": [],
@@ -14345,11 +15181,667 @@
        "order": 4,
        "palette": [
         "#2BB673",
+        "#60C896",
+        "#249A61",
+        "#8AD6B2",
+        "#1E7F50",
+        "#4AC088"
+       ]
+      },
+      {
+       "chapters": [],
+       "color": "#7C5CFF",
+       "icon": "💻",
+       "id": "cbse/class-4/computer",
+       "key": "computer",
+       "name": {
+        "en": "Computer Science / IT",
+        "ml": "കമ്പ്യൂട്ടർ സയൻസ് / ഐ.ടി"
+       },
+       "order": 5,
+       "palette": [
+        "#7C5CFF",
+        "#9C84FF",
+        "#694ED8",
+        "#B6A5FF",
+        "#5640B2",
+        "#8F74FF"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "class-5",
+     "number": 5,
+     "subjects": [
+      {
+       "chapters": [],
+       "color": "#FF8A3D",
+       "icon": "🔢",
+       "id": "cbse/class-5/maths",
+       "key": "maths",
+       "name": {
+        "en": "Maths",
+        "ml": "ഗണിതം"
+       },
+       "order": 1,
+       "palette": [
+        "#FF8A3D",
+        "#FFA76D",
+        "#D87533",
+        "#FFBE94",
+        "#B2602A",
+        "#FF9B5A"
+       ]
+      },
+      {
+       "chapters": [],
+       "color": "#5B6CFF",
+       "icon": "🔤",
+       "id": "cbse/class-5/english",
+       "key": "english",
+       "name": {
+        "en": "English",
+        "ml": "ഇംഗ്ലീഷ്"
+       },
+       "order": 2,
+       "palette": [
+        "#5B6CFF",
+        "#8490FF",
+        "#4D5BD8",
+        "#A4AEFF",
+        "#3F4BB2",
+        "#7382FF"
+       ]
+      },
+      {
+       "chapters": [],
+       "color": "#19A7A0",
+       "icon": "🔬",
+       "id": "cbse/class-5/science",
+       "key": "science",
+       "name": {
+        "en": "Science",
+        "ml": "ശാസ്ത്രം"
+       },
+       "order": 3,
+       "palette": [
         "#19A7A0",
-        "#3E9BE0",
-        "#6BBF3B",
-        "#1F8F6A",
-        "#2C7FB8"
+        "#52BDB7",
+        "#158D88",
+        "#80CECA",
+        "#117470",
+        "#3BB4AE"
+       ]
+      },
+      {
+       "chapters": [],
+       "color": "#E9792E",
+       "icon": "🌏",
+       "id": "cbse/class-5/social-science",
+       "key": "social-science",
+       "name": {
+        "en": "Social Science",
+        "ml": "സാമൂഹ്യശാസ്ത്രം"
+       },
+       "order": 4,
+       "palette": [
+        "#E9792E",
+        "#EE9A62",
+        "#C66627",
+        "#F2B58C",
+        "#A35420",
+        "#EC8D4D"
+       ]
+      },
+      {
+       "chapters": [],
+       "color": "#7C5CFF",
+       "icon": "💻",
+       "id": "cbse/class-5/computer",
+       "key": "computer",
+       "name": {
+        "en": "Computer Science / IT",
+        "ml": "കമ്പ്യൂട്ടർ സയൻസ് / ഐ.ടി"
+       },
+       "order": 5,
+       "palette": [
+        "#7C5CFF",
+        "#9C84FF",
+        "#694ED8",
+        "#B6A5FF",
+        "#5640B2",
+        "#8F74FF"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "class-6",
+     "number": 6,
+     "subjects": [
+      {
+       "chapters": [],
+       "color": "#FF8A3D",
+       "icon": "🔢",
+       "id": "cbse/class-6/maths",
+       "key": "maths",
+       "name": {
+        "en": "Maths",
+        "ml": "ഗണിതം"
+       },
+       "order": 1,
+       "palette": [
+        "#FF8A3D",
+        "#FFA76D",
+        "#D87533",
+        "#FFBE94",
+        "#B2602A",
+        "#FF9B5A"
+       ]
+      },
+      {
+       "chapters": [],
+       "color": "#5B6CFF",
+       "icon": "🔤",
+       "id": "cbse/class-6/english",
+       "key": "english",
+       "name": {
+        "en": "English",
+        "ml": "ഇംഗ്ലീഷ്"
+       },
+       "order": 2,
+       "palette": [
+        "#5B6CFF",
+        "#8490FF",
+        "#4D5BD8",
+        "#A4AEFF",
+        "#3F4BB2",
+        "#7382FF"
+       ]
+      },
+      {
+       "chapters": [],
+       "color": "#19A7A0",
+       "icon": "🔬",
+       "id": "cbse/class-6/science",
+       "key": "science",
+       "name": {
+        "en": "Science",
+        "ml": "ശാസ്ത്രം"
+       },
+       "order": 3,
+       "palette": [
+        "#19A7A0",
+        "#52BDB7",
+        "#158D88",
+        "#80CECA",
+        "#117470",
+        "#3BB4AE"
+       ]
+      },
+      {
+       "chapters": [],
+       "color": "#E9792E",
+       "icon": "🌏",
+       "id": "cbse/class-6/social-science",
+       "key": "social-science",
+       "name": {
+        "en": "Social Science",
+        "ml": "സാമൂഹ്യശാസ്ത്രം"
+       },
+       "order": 4,
+       "palette": [
+        "#E9792E",
+        "#EE9A62",
+        "#C66627",
+        "#F2B58C",
+        "#A35420",
+        "#EC8D4D"
+       ]
+      },
+      {
+       "chapters": [],
+       "color": "#7C5CFF",
+       "icon": "💻",
+       "id": "cbse/class-6/computer",
+       "key": "computer",
+       "name": {
+        "en": "Computer Science / IT",
+        "ml": "കമ്പ്യൂട്ടർ സയൻസ് / ഐ.ടി"
+       },
+       "order": 5,
+       "palette": [
+        "#7C5CFF",
+        "#9C84FF",
+        "#694ED8",
+        "#B6A5FF",
+        "#5640B2",
+        "#8F74FF"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "class-7",
+     "number": 7,
+     "subjects": [
+      {
+       "chapters": [],
+       "color": "#FF8A3D",
+       "icon": "🔢",
+       "id": "cbse/class-7/maths",
+       "key": "maths",
+       "name": {
+        "en": "Maths",
+        "ml": "ഗണിതം"
+       },
+       "order": 1,
+       "palette": [
+        "#FF8A3D",
+        "#FFA76D",
+        "#D87533",
+        "#FFBE94",
+        "#B2602A",
+        "#FF9B5A"
+       ]
+      },
+      {
+       "chapters": [],
+       "color": "#5B6CFF",
+       "icon": "🔤",
+       "id": "cbse/class-7/english",
+       "key": "english",
+       "name": {
+        "en": "English",
+        "ml": "ഇംഗ്ലീഷ്"
+       },
+       "order": 2,
+       "palette": [
+        "#5B6CFF",
+        "#8490FF",
+        "#4D5BD8",
+        "#A4AEFF",
+        "#3F4BB2",
+        "#7382FF"
+       ]
+      },
+      {
+       "chapters": [],
+       "color": "#19A7A0",
+       "icon": "🔬",
+       "id": "cbse/class-7/science",
+       "key": "science",
+       "name": {
+        "en": "Science",
+        "ml": "ശാസ്ത്രം"
+       },
+       "order": 3,
+       "palette": [
+        "#19A7A0",
+        "#52BDB7",
+        "#158D88",
+        "#80CECA",
+        "#117470",
+        "#3BB4AE"
+       ]
+      },
+      {
+       "chapters": [],
+       "color": "#E9792E",
+       "icon": "🌏",
+       "id": "cbse/class-7/social-science",
+       "key": "social-science",
+       "name": {
+        "en": "Social Science",
+        "ml": "സാമൂഹ്യശാസ്ത്രം"
+       },
+       "order": 4,
+       "palette": [
+        "#E9792E",
+        "#EE9A62",
+        "#C66627",
+        "#F2B58C",
+        "#A35420",
+        "#EC8D4D"
+       ]
+      },
+      {
+       "chapters": [],
+       "color": "#7C5CFF",
+       "icon": "💻",
+       "id": "cbse/class-7/computer",
+       "key": "computer",
+       "name": {
+        "en": "Computer Science / IT",
+        "ml": "കമ്പ്യൂട്ടർ സയൻസ് / ഐ.ടി"
+       },
+       "order": 5,
+       "palette": [
+        "#7C5CFF",
+        "#9C84FF",
+        "#694ED8",
+        "#B6A5FF",
+        "#5640B2",
+        "#8F74FF"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "class-8",
+     "number": 8,
+     "subjects": [
+      {
+       "chapters": [],
+       "color": "#FF8A3D",
+       "icon": "🔢",
+       "id": "cbse/class-8/maths",
+       "key": "maths",
+       "name": {
+        "en": "Maths",
+        "ml": "ഗണിതം"
+       },
+       "order": 1,
+       "palette": [
+        "#FF8A3D",
+        "#FFA76D",
+        "#D87533",
+        "#FFBE94",
+        "#B2602A",
+        "#FF9B5A"
+       ]
+      },
+      {
+       "chapters": [],
+       "color": "#5B6CFF",
+       "icon": "🔤",
+       "id": "cbse/class-8/english",
+       "key": "english",
+       "name": {
+        "en": "English",
+        "ml": "ഇംഗ്ലീഷ്"
+       },
+       "order": 2,
+       "palette": [
+        "#5B6CFF",
+        "#8490FF",
+        "#4D5BD8",
+        "#A4AEFF",
+        "#3F4BB2",
+        "#7382FF"
+       ]
+      },
+      {
+       "chapters": [],
+       "color": "#19A7A0",
+       "icon": "🔬",
+       "id": "cbse/class-8/science",
+       "key": "science",
+       "name": {
+        "en": "Science",
+        "ml": "ശാസ്ത്രം"
+       },
+       "order": 3,
+       "palette": [
+        "#19A7A0",
+        "#52BDB7",
+        "#158D88",
+        "#80CECA",
+        "#117470",
+        "#3BB4AE"
+       ]
+      },
+      {
+       "chapters": [],
+       "color": "#E9792E",
+       "icon": "🌏",
+       "id": "cbse/class-8/social-science",
+       "key": "social-science",
+       "name": {
+        "en": "Social Science",
+        "ml": "സാമൂഹ്യശാസ്ത്രം"
+       },
+       "order": 4,
+       "palette": [
+        "#E9792E",
+        "#EE9A62",
+        "#C66627",
+        "#F2B58C",
+        "#A35420",
+        "#EC8D4D"
+       ]
+      },
+      {
+       "chapters": [],
+       "color": "#7C5CFF",
+       "icon": "💻",
+       "id": "cbse/class-8/computer",
+       "key": "computer",
+       "name": {
+        "en": "Computer Science / IT",
+        "ml": "കമ്പ്യൂട്ടർ സയൻസ് / ഐ.ടി"
+       },
+       "order": 5,
+       "palette": [
+        "#7C5CFF",
+        "#9C84FF",
+        "#694ED8",
+        "#B6A5FF",
+        "#5640B2",
+        "#8F74FF"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "class-9",
+     "number": 9,
+     "subjects": [
+      {
+       "chapters": [],
+       "color": "#FF8A3D",
+       "icon": "🔢",
+       "id": "cbse/class-9/maths",
+       "key": "maths",
+       "name": {
+        "en": "Maths",
+        "ml": "ഗണിതം"
+       },
+       "order": 1,
+       "palette": [
+        "#FF8A3D",
+        "#FFA76D",
+        "#D87533",
+        "#FFBE94",
+        "#B2602A",
+        "#FF9B5A"
+       ]
+      },
+      {
+       "chapters": [],
+       "color": "#5B6CFF",
+       "icon": "🔤",
+       "id": "cbse/class-9/english",
+       "key": "english",
+       "name": {
+        "en": "English",
+        "ml": "ഇംഗ്ലീഷ്"
+       },
+       "order": 2,
+       "palette": [
+        "#5B6CFF",
+        "#8490FF",
+        "#4D5BD8",
+        "#A4AEFF",
+        "#3F4BB2",
+        "#7382FF"
+       ]
+      },
+      {
+       "chapters": [],
+       "color": "#19A7A0",
+       "icon": "🔬",
+       "id": "cbse/class-9/science",
+       "key": "science",
+       "name": {
+        "en": "Science",
+        "ml": "ശാസ്ത്രം"
+       },
+       "order": 3,
+       "palette": [
+        "#19A7A0",
+        "#52BDB7",
+        "#158D88",
+        "#80CECA",
+        "#117470",
+        "#3BB4AE"
+       ]
+      },
+      {
+       "chapters": [],
+       "color": "#E9792E",
+       "icon": "🌏",
+       "id": "cbse/class-9/social-science",
+       "key": "social-science",
+       "name": {
+        "en": "Social Science",
+        "ml": "സാമൂഹ്യശാസ്ത്രം"
+       },
+       "order": 4,
+       "palette": [
+        "#E9792E",
+        "#EE9A62",
+        "#C66627",
+        "#F2B58C",
+        "#A35420",
+        "#EC8D4D"
+       ]
+      },
+      {
+       "chapters": [],
+       "color": "#7C5CFF",
+       "icon": "💻",
+       "id": "cbse/class-9/computer",
+       "key": "computer",
+       "name": {
+        "en": "Computer Science / IT",
+        "ml": "കമ്പ്യൂട്ടർ സയൻസ് / ഐ.ടി"
+       },
+       "order": 5,
+       "palette": [
+        "#7C5CFF",
+        "#9C84FF",
+        "#694ED8",
+        "#B6A5FF",
+        "#5640B2",
+        "#8F74FF"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "class-10",
+     "number": 10,
+     "subjects": [
+      {
+       "chapters": [],
+       "color": "#FF8A3D",
+       "icon": "🔢",
+       "id": "cbse/class-10/maths",
+       "key": "maths",
+       "name": {
+        "en": "Maths",
+        "ml": "ഗണിതം"
+       },
+       "order": 1,
+       "palette": [
+        "#FF8A3D",
+        "#FFA76D",
+        "#D87533",
+        "#FFBE94",
+        "#B2602A",
+        "#FF9B5A"
+       ]
+      },
+      {
+       "chapters": [],
+       "color": "#5B6CFF",
+       "icon": "🔤",
+       "id": "cbse/class-10/english",
+       "key": "english",
+       "name": {
+        "en": "English",
+        "ml": "ഇംഗ്ലീഷ്"
+       },
+       "order": 2,
+       "palette": [
+        "#5B6CFF",
+        "#8490FF",
+        "#4D5BD8",
+        "#A4AEFF",
+        "#3F4BB2",
+        "#7382FF"
+       ]
+      },
+      {
+       "chapters": [],
+       "color": "#19A7A0",
+       "icon": "🔬",
+       "id": "cbse/class-10/science",
+       "key": "science",
+       "name": {
+        "en": "Science",
+        "ml": "ശാസ്ത്രം"
+       },
+       "order": 3,
+       "palette": [
+        "#19A7A0",
+        "#52BDB7",
+        "#158D88",
+        "#80CECA",
+        "#117470",
+        "#3BB4AE"
+       ]
+      },
+      {
+       "chapters": [],
+       "color": "#E9792E",
+       "icon": "🌏",
+       "id": "cbse/class-10/social-science",
+       "key": "social-science",
+       "name": {
+        "en": "Social Science",
+        "ml": "സാമൂഹ്യശാസ്ത്രം"
+       },
+       "order": 4,
+       "palette": [
+        "#E9792E",
+        "#EE9A62",
+        "#C66627",
+        "#F2B58C",
+        "#A35420",
+        "#EC8D4D"
+       ]
+      },
+      {
+       "chapters": [],
+       "color": "#7C5CFF",
+       "icon": "💻",
+       "id": "cbse/class-10/computer",
+       "key": "computer",
+       "name": {
+        "en": "Computer Science / IT",
+        "ml": "കമ്പ്യൂട്ടർ സയൻസ് / ഐ.ടി"
+       },
+       "order": 5,
+       "palette": [
+        "#7C5CFF",
+        "#9C84FF",
+        "#694ED8",
+        "#B6A5FF",
+        "#5640B2",
+        "#8F74FF"
        ]
       }
      ]
@@ -14367,7 +15859,7 @@
   "public_key": "sb_publishable_aBCqk9nxakWaBvvJj77fgg_AilwaqM8",
   "url": "https://puryjmsnrjkbgvhvofzp.supabase.co/functions/v1/brain"
  },
- "built": 1795963191,
+ "built": 1796109052,
  "concepts": {
   "kerala-scert/class-3/evs#animal-food": {
    "en": "Herbivores, carnivores and omnivores",
@@ -15214,5 +16706,5 @@
    }
   }
  ],
- "version": "9b2d5c77450b"
+ "version": "08de08c4fe55"
 }

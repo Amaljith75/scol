@@ -1,0 +1,17 @@
+{
+  "name": {
+    "en": "Maths",
+    "ml": "ഗണിതം"
+  },
+  "icon": "🔢",
+  "color": "#FF8A3D",
+  "order": 1,
+  "palette": [
+    "#FF8A3D",
+    "#FFA76D",
+    "#D87533",
+    "#FFBE94",
+    "#B2602A",
+    "#FF9B5A"
+  ]
+}

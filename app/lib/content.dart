@@ -280,6 +280,12 @@ class SchoolClass {
   SchoolClass({required this.number, required this.subjects});
   final int number;
   final List<Subject> subjects;
+
+  /// Classes from this number up are shown but cannot be picked yet.
+  static const comingSoonFrom = 8;
+
+  bool get comingSoon => number >= comingSoonFrom;
+  int get lessonCount => subjects.fold(0, (n, s) => n + s.lessons.length);
 }
 
 class Board {
@@ -384,6 +390,12 @@ class ContentStore extends ChangeNotifier {
     } catch (_) {
       // A broken cache must never stop the app from opening.
     }
+    notifyListeners();
+  }
+
+  /// Uses these lessons instead (the console's phone preview of lessons not published yet).
+  void useBundle(Bundle b) {
+    bundle = b;
     notifyListeners();
   }
 

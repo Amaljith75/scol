@@ -1,0 +1,17 @@
+{
+  "name": {
+    "en": "Physics",
+    "ml": "ഭൗതികശാസ്ത്രം"
+  },
+  "icon": "⚛️",
+  "color": "#3E9BE0",
+  "order": 4,
+  "palette": [
+    "#3E9BE0",
+    "#6EB4E7",
+    "#3483BE",
+    "#94C8ED",
+    "#2B6C9C",
+    "#5AAAE4"
+  ]
+}

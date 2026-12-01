@@ -5,5 +5,13 @@
   },
   "icon": "🔤",
   "color": "#5B6CFF",
-  "order": 2
+  "order": 2,
+  "palette": [
+    "#5B6CFF",
+    "#8490FF",
+    "#4D5BD8",
+    "#A4AEFF",
+    "#3F4BB2",
+    "#7382FF"
+  ]
 }

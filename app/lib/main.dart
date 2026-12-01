@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'live_speaker.dart';
+import 'preview.dart';
 import 'reminders.dart';
 import 'screens/home.dart';
 import 'screens/onboarding.dart';
@@ -25,7 +26,12 @@ Future<void> main() async {
   voiceServer = () => contentStore.bundle.brain; // the characters' Gemini voices come from the Scol server
   voiceTone = () => appState.tone;
   voice.init(); // finds which voice files are ready
-  contentStore.refresh(); // looks for new lessons in the background
+  final preview = previewRequest;
+  if (preview != null) {
+    await startPreview(preview); // the console's phone preview: draft lessons, no set-up
+  } else {
+    contentStore.refresh(); // looks for new lessons in the background
+  }
   runApp(const ScolApp());
 }
 
@@ -67,7 +73,9 @@ class _ScolAppState extends State<ScolApp> with WidgetsBindingObserver {
         colorScheme: ColorScheme.fromSeed(seedColor: indigo),
         scaffoldBackgroundColor: cream,
       ),
-      home: !_splashDone
+      home: previewRequest != null
+          ? PreviewStart(request: previewRequest!, home: const HomeScreen())
+          : !_splashDone
           ? SplashScreen(onDone: () => setState(() => _splashDone = true))
           : ListenableBuilder(
               listenable: Listenable.merge([appState, contentStore]),

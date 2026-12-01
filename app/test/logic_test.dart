@@ -12,6 +12,7 @@ import 'package:scol/content.dart';
 import 'package:scol/edge_voice.dart';
 import 'package:scol/live.dart';
 import 'package:scol/live_speaker.dart';
+import 'package:scol/preview.dart';
 import 'package:scol/mastery.dart';
 import 'package:scol/pcm_out.dart';
 import 'package:scol/report.dart';
@@ -699,6 +700,20 @@ void main() {
       expect(kept.said, ['Hello there.', 'Next line.']);
       live.prefetch(['A', 'B'], 'en', fallbackTutor); // spoken live: nothing is made ahead
       expect(kept.prefetched, isEmpty);
+    });
+    test('the console preview opens a draft lesson from the page address', () {
+      final p = PreviewRequest.fromUri(Uri.parse(
+          'http://localhost:8765/phone/index.html?bundle=/api/preview/x&lesson=kerala-scert/class-3/evs/05-food-and-health/01-kinds-of-food&lang=ml&tutor=tiko'));
+      expect(p, isNotNull);
+      expect(p!.bundleUrl, '/api/preview/x');
+      expect(p.lang, 'ml');
+      expect(p.tutorId, 'tiko');
+      final found = findLesson(loadBundle(), p.lessonId);
+      expect(found, isNotNull);
+      expect(found!.board, 'kerala-scert');
+      expect(found.classNumber, 3);
+      expect(found.subject.key, 'evs');
+      expect(PreviewRequest.fromUri(Uri.parse('http://localhost/phone/')), isNull); // the normal app
     });
 });
 }

@@ -14,6 +14,7 @@ import '../voice.dart';
 import '../widgets/ask_sheet.dart';
 import '../widgets/avatar.dart';
 import '../widgets/ui.dart';
+import 'account.dart';
 import 'classroom.dart';
 import 'parent.dart';
 import 'path.dart';
@@ -179,6 +180,10 @@ class _HomeScreenState extends State<HomeScreen> {
             tab('👪', tr('parents', lang), false, () {
               appSpeaker?.stop();
               openParentZone(context);
+            }),
+            tab('👤', tr('account', lang), false, () {
+              appSpeaker?.stop();
+              openParentZone(context, page: const AccountScreen());
             }),
           ]),
         ),

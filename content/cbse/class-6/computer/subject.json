@@ -1,0 +1,17 @@
+{
+  "name": {
+    "en": "Computer Science / IT",
+    "ml": "കമ്പ്യൂട്ടർ സയൻസ് / ഐ.ടി"
+  },
+  "icon": "💻",
+  "color": "#7C5CFF",
+  "order": 5,
+  "palette": [
+    "#7C5CFF",
+    "#9C84FF",
+    "#694ED8",
+    "#B6A5FF",
+    "#5640B2",
+    "#8F74FF"
+  ]
+}
