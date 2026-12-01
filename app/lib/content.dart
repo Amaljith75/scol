@@ -387,6 +387,12 @@ class ContentStore extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Uses these lessons instead (the console's phone preview of lessons not published yet).
+  void useBundle(Bundle b) {
+    bundle = b;
+    notifyListeners();
+  }
+
   Future<void> refresh() async {
     try {
       final res = await http.get(Uri.parse(contentUrl)).timeout(const Duration(seconds: 8));
